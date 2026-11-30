@@ -2,7 +2,7 @@
 
 A small web app for a sales manager who can work three inbound opportunities today. Fixed rules suggest three with reasons that can be inspected. The manager confirms or replaces them, and a rep records what was learned and a concrete next action.
 
-- **Prototype:** _added at release_
+- **Prototype:** https://sales-opportunity-triage-one.vercel.app
 - **Demo login:** in the private submission notes, never in this repository
 - **The exercise as given:** [docs/challenge.md](docs/challenge.md)
 
@@ -97,18 +97,18 @@ In `.env`, set `DATABASE_URL` and `TEST_DATABASE_URL` to `postgres://triage@loca
 
 ## What was tested
 
-Run locally on 2026-11-30, on macOS with Chromium.
+Run on 2026-11-30, on macOS with Chromium.
 
-| Command                 | What it covers                                                                                                | Result               |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------- | -------------------- |
-| `pnpm verify`           | Lint, typecheck and unit tests: lanes, questions, order, the 30 and 31 day boundary, drafts, readiness, texts | 282 of 282 passed    |
-| `pnpm test:integration` | The API against Postgres: login on every route, all-or-nothing updates, conflicts, plan, history, Reset       | 77 of 77 passed      |
-| `pnpm test:e2e`         | The Cedar walkthrough, queue and filters, prospect page, update form, plan, keyboard-only update, axe scan    | 32 of 32 passed      |
-| `pnpm smoke`            | The deployed app: refused login, queue, save and reload, Reset                                                | Not yet run deployed |
+| Command                 | What it covers                                                                                                | Result            |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------- |
+| `pnpm verify`           | Lint, typecheck and unit tests: lanes, questions, order, the 30 and 31 day boundary, drafts, readiness, texts | 284 of 284 passed |
+| `pnpm test:integration` | The API against Postgres: login on every route, all-or-nothing updates, conflicts, plan, history, Reset       | 78 of 78 passed   |
+| `pnpm test:e2e`         | The Cedar walkthrough, queue and filters, prospect page, update form, plan, keyboard-only update, axe scan    | 33 of 33 passed   |
+| `pnpm smoke`            | The deployed app: refused login, queue, save and reload, Reset                                                | 3 of 3 passed     |
 
-The browser tests reset the database they run against before every test. `pnpm smoke` needs `PUBLIC_URL`, `DEMO_USER` and `DEMO_PASSWORD` in the environment, and it ends with a Reset. Its steps passed against a local server, which is not the same as the deployment.
+The browser tests reset the database they run against before every test. `pnpm smoke` needs `PUBLIC_URL`, `DEMO_USER` and `DEMO_PASSWORD` in the environment, and it ends with a Reset. It was run against the public URL above on 2026-11-30.
 
-CI (`.github/workflows/ci.yml`) is set up to run the first three on every push.
+CI (`.github/workflows/ci.yml`) runs the first three on every push.
 
 ### Not tested
 
@@ -139,6 +139,8 @@ For the owner to run on the public URL. Result, date and name are left blank unt
 ## AI use
 
 **What the agents produced.** The design, the requirements, the plan, the code, the tests and the draft of this README were written by Claude through Claude Code, working story by story with the quantum-loop plugin. Each story was accepted only after its commands ran and passed. Rules and validation are fixed code: nothing in the app calls a model.
+
+**What the agent reviews found.** Reviews of the design, requirements and plan found contradictions before any code was written, for example a conflict retry that would have undone another person's change. The first deployment failed because server imports lacked `.js` extensions. A final read of the code found a Reset that could deadlock with a save, a reason that explained nothing for the first prospect in a group, and plan slots that did not show their next action. Each fix has a test that failed first, except the import fix, whose guard test was added with it.
 
 **Owner decisions.** _To be completed by the owner._
 
