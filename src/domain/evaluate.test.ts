@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { Fact } from '../contracts/types/fact';
 import type { Prospect } from '../contracts/types/prospect';
 import { seedProspects } from '../server/seed-data';
-import { SLOT_COUNT, evaluateAll } from './evaluate';
+import { SLOT_COUNT } from './constants';
+import { evaluateAll } from './evaluate';
 
 const seed = (name: string) => seedProspects.find((p) => p.name === name) as Prospect;
 const known = <V>(value: V): Fact<V> => ({

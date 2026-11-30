@@ -1,9 +1,7 @@
 import type { Evaluation, Reason } from '../contracts/types/evaluation';
 import type { Prospect } from '../contracts/types/prospect';
+import { SLOT_COUNT } from './constants';
 import { orderQueue } from './order';
-
-/** How many opportunities the team can work today. */
-export const SLOT_COUNT = 3;
 
 /**
  * Evaluates every prospect: lane, question, queue position, reasons and the suggestion.
