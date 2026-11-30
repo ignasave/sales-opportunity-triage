@@ -49,9 +49,11 @@ export function createStore(db: Db, seed: Prospect[] = seedProspects) {
   /**
    * Replaces everything with the seed and starts a new sample day, in one transaction.
    * The revision and every version only go up, so an old tab cannot overwrite the new data.
+   * The workspace row is locked first, in the same order as a save, so the two cannot deadlock.
    */
   async function reset(sampleDay: string): Promise<WorkspaceView> {
     await db.transaction(async (tx) => {
+      await tx.select().from(workspace).for('update');
       const [highest] = await tx.select({ version: max(prospects.version) }).from(prospects);
       const version = (highest?.version ?? 0) + 1;
       await tx.delete(changes);

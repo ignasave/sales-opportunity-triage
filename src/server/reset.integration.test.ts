@@ -97,4 +97,17 @@ describe('POST /api/reset', () => {
     const view = await createStore(db, seed as Prospect[]).reset('2026-12-01');
     expect(view.prospects).toHaveLength(count);
   });
+
+  it('waits for a save in progress instead of deadlocking with it', async () => {
+    let pending: ReturnType<typeof reset> | undefined;
+    await db.transaction(async (tx) => {
+      await tx.select().from(workspace).for('update');
+      pending = reset({ sampleDay: '2026-12-01' });
+      // Sends the request now: an injected request starts only when it is awaited or chained.
+      void pending.then(() => undefined);
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      await tx.update(prospects).set({ fit: 'mixed' }).where(eq(prospects.id, 'cedar'));
+    });
+    expect((await pending)?.statusCode).toBe(200);
+  });
 });
