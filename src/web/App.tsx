@@ -30,28 +30,10 @@ export function App() {
 
   return (
     <Container size="xl" py="md">
-      <Title order={1}>{t('app.title')}</Title>
-      {workspace.isPending && (
-        <Group role="status">
-          <Loader size="sm" />
-          <Text>{t('app.loading')}</Text>
-        </Group>
-      )}
-      {workspace.isError && (
-        <Alert variant="default" role="alert">
-          <Text>
-            {workspace.error instanceof ApiError && workspace.error.status === 401
-              ? t('app.loginNeeded')
-              : t('app.loadFailed')}
-          </Text>
-          <Button variant="default" mt="xs" onClick={() => workspace.refetch()}>
-            {t('app.tryAgain')}
-          </Button>
-        </Alert>
-      )}
-      {workspace.data && (
-        <>
-          <Group>
+      <header>
+        <Title order={1}>{t('app.title')}</Title>
+        {workspace.data && (
+          <Group mb="md">
             <Text>{t('app.sampleDay', { day: dayText(workspace.data.sampleDay) })}</Text>
             <Text>
               {t('app.revision')} <span data-testid="revision">{workspace.data.revision}</span>
@@ -77,11 +59,31 @@ export function App() {
             </Modal>
             <RoleSwitch />
           </Group>
-          <Routes>
-            <Route path="/" element={<QueuePage />} />
-            <Route path="/prospects/:id" element={<ProspectPage />} />
-          </Routes>
-        </>
+        )}
+      </header>
+      {workspace.isPending && (
+        <Group role="status">
+          <Loader size="sm" />
+          <Text>{t('app.loading')}</Text>
+        </Group>
+      )}
+      {workspace.isError && (
+        <Alert variant="default" role="alert">
+          <Text>
+            {workspace.error instanceof ApiError && workspace.error.status === 401
+              ? t('app.loginNeeded')
+              : t('app.loadFailed')}
+          </Text>
+          <Button variant="default" mt="xs" onClick={() => workspace.refetch()}>
+            {t('app.tryAgain')}
+          </Button>
+        </Alert>
+      )}
+      {workspace.data && (
+        <Routes>
+          <Route path="/" element={<QueuePage />} />
+          <Route path="/prospects/:id" element={<ProspectPage />} />
+        </Routes>
       )}
     </Container>
   );
