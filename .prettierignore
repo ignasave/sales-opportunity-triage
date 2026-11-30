@@ -6,3 +6,5 @@ migrations
 test-results
 playwright-report
 quantum.json
+docs
+tasks
