@@ -1,8 +1,8 @@
-import type { QuestionCode } from '../contracts/types/evaluation';
-import type { Prospect } from '../contracts/types/prospect';
-import { PRESSING_WINDOW_DAYS } from './constants';
-import { decideLane } from './lane';
-import { chooseQuestion } from './question';
+import type { QuestionCode } from '../contracts/types/evaluation.js';
+import type { Prospect } from '../contracts/types/prospect.js';
+import { PRESSING_WINDOW_DAYS } from './constants.js';
+import { decideLane } from './lane.js';
+import { chooseQuestion } from './question.js';
 
 export interface Classification extends ReturnType<typeof decideLane> {
   /** Null unless the lane is Qualify. */

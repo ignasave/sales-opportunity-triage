@@ -1,7 +1,7 @@
-import type { Evaluation, Reason } from '../contracts/types/evaluation';
-import type { Prospect } from '../contracts/types/prospect';
-import { SLOT_COUNT } from './constants';
-import { orderQueue } from './order';
+import type { Evaluation, Reason } from '../contracts/types/evaluation.js';
+import type { Prospect } from '../contracts/types/prospect.js';
+import { SLOT_COUNT } from './constants.js';
+import { orderQueue } from './order.js';
 
 /**
  * Evaluates every prospect: lane, question, queue position, reasons and the suggestion.

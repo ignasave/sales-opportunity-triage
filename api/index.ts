@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { buildApp } from '../src/server/app';
-import { readConfig } from '../src/server/config';
-import { createDb } from '../src/server/db/client';
+import { buildApp } from '../src/server/app.js';
+import { readConfig } from '../src/server/config.js';
+import { createDb } from '../src/server/db/client.js';
 
 /** Built once per function instance. A missing variable rejects here, so no request is served. */
 const ready = (async () => {

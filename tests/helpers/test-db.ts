@@ -1,7 +1,7 @@
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { Client } from 'pg';
-import { createDb, type Db } from '../../src/server/db/client';
-import { changes, prospects, workspace } from '../../src/server/db/schema';
+import { createDb, type Db } from '../../src/server/db/client.js';
+import { changes, prospects, workspace } from '../../src/server/db/schema.js';
 
 const TEST_DATABASE = 'triage_test';
 

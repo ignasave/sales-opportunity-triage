@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { Prospect } from '../contracts/types/prospect';
-import { seedProspects } from '../server/seed-data';
-import { orderQueue } from './order';
+import type { Prospect } from '../contracts/types/prospect.js';
+import { seedProspects } from '../server/seed-data.js';
+import { orderQueue } from './order.js';
 
 const seed = (name: string) => seedProspects.find((p) => p.name === name) as Prospect;
 const names = (prospects: Prospect[]) => orderQueue(prospects).map((entry) => entry.prospect.name);

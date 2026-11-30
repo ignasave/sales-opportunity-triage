@@ -1,4 +1,4 @@
-import type { FactKey } from './fact';
+import type { FactKey } from './fact.js';
 
 export type Lane = 'advance' | 'qualify' | 'hold';
 

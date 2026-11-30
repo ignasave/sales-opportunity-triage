@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { updateInputSchema, type UpdateInput } from '../contracts/schemas';
-import type { Prospect } from '../contracts/types/prospect';
-import { seedProspects } from '../server/seed-data';
-import { applyUpdate } from './apply-update';
+import { updateInputSchema, type UpdateInput } from '../contracts/schemas.js';
+import type { Prospect } from '../contracts/types/prospect.js';
+import { seedProspects } from '../server/seed-data.js';
+import { applyUpdate } from './apply-update.js';
 
 const SAMPLE_DAY = '2026-11-30';
 const NOW = '2026-11-30T15:00:00.000Z';

@@ -1,8 +1,8 @@
-import { compareCalendarDates, parseCalendarDate } from '../contracts/calendar-date';
-import { MIN_TEXT_LENGTH, factsSchema, type UpdateInput } from '../contracts/schemas';
-import type { Facts } from '../contracts/types/fact';
-import type { NextAction, Prospect } from '../contracts/types/prospect';
-import { classify } from './classify';
+import { compareCalendarDates, parseCalendarDate } from '../contracts/calendar-date.js';
+import { MIN_TEXT_LENGTH, factsSchema, type UpdateInput } from '../contracts/schemas.js';
+import type { Facts } from '../contracts/types/fact.js';
+import type { NextAction, Prospect } from '../contracts/types/prospect.js';
+import { classify } from './classify.js';
 
 const refuse = (code: string, details: Record<string, unknown> = {}) => ({
   ok: false as const,

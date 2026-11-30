@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { parseCalendarDate } from './calendar-date';
-import type { Facts } from './types/fact';
-import type { Fit, NextAction, OwnerId, Prospect } from './types/prospect';
+import { parseCalendarDate } from './calendar-date.js';
+import type { Facts } from './types/fact.js';
+import type { Fit, NextAction, OwnerId, Prospect } from './types/prospect.js';
 
 /** Shortest action text or reason, after trimming (A7). */
 export const MIN_TEXT_LENGTH = 10;

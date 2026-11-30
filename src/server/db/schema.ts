@@ -1,8 +1,8 @@
 import { sql } from 'drizzle-orm';
 import { check, date, integer, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
-import type { Facts } from '../../contracts/types/fact';
-import type { Fit, NextAction } from '../../contracts/types/prospect';
-import type { HistoryEntry, Plan } from '../../contracts/types/workspace';
+import type { Facts } from '../../contracts/types/fact.js';
+import type { Fit, NextAction } from '../../contracts/types/prospect.js';
+import type { HistoryEntry, Plan } from '../../contracts/types/workspace.js';
 
 /** One row, id 1: the sample day, the revision and the confirmed plan. */
 export const workspace = pgTable(

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { prospectSchema } from '../contracts/schemas';
-import { seedProspects } from './seed-data';
+import { prospectSchema } from '../contracts/schemas.js';
+import { seedProspects } from './seed-data.js';
 
 const byName = (name: string) => {
   const prospect = seedProspects.find((entry) => entry.name === name);

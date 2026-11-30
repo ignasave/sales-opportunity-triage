@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
-import { parseCalendarDate } from '../../contracts/calendar-date';
-import { AppError } from '../errors';
-import type { Store } from '../store';
+import { parseCalendarDate } from '../../contracts/calendar-date.js';
+import { AppError } from '../errors.js';
+import type { Store } from '../store.js';
 
 export function registerResetRoute(app: FastifyInstance, store: Store): void {
   app.post('/api/reset', (request) => {

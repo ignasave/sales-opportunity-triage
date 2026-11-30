@@ -1,15 +1,15 @@
 import { desc, eq, max, sql } from 'drizzle-orm';
-import type { PlanInput, UpdateInput } from '../contracts/schemas';
-import type { Evaluation } from '../contracts/types/evaluation';
-import type { Prospect } from '../contracts/types/prospect';
-import type { WorkspaceView } from '../contracts/types/workspace';
-import { applyUpdate } from '../domain/apply-update';
-import { evaluateAll } from '../domain/evaluate';
-import { buildPlan } from '../domain/plan';
-import type { Db } from './db/client';
-import { changes, prospects, workspace } from './db/schema';
-import { AppError } from './errors';
-import { seedProspects } from './seed-data';
+import type { PlanInput, UpdateInput } from '../contracts/schemas.js';
+import type { Evaluation } from '../contracts/types/evaluation.js';
+import type { Prospect } from '../contracts/types/prospect.js';
+import type { WorkspaceView } from '../contracts/types/workspace.js';
+import { applyUpdate } from '../domain/apply-update.js';
+import { evaluateAll } from '../domain/evaluate.js';
+import { buildPlan } from '../domain/plan.js';
+import type { Db } from './db/client.js';
+import { changes, prospects, workspace } from './db/schema.js';
+import { AppError } from './errors.js';
+import { seedProspects } from './seed-data.js';
 
 /** What a change row keeps of a prospect: its facts, judgment, action and rule output. */
 function snapshot(prospect: Prospect, evaluation: Evaluation | undefined) {

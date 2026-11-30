@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
-import { updateInputSchema } from '../../contracts/schemas';
-import { AppError } from '../errors';
-import type { Store } from '../store';
+import { updateInputSchema } from '../../contracts/schemas.js';
+import { AppError } from '../errors.js';
+import type { Store } from '../store.js';
 
 export function registerUpdatesRoute(app: FastifyInstance, store: Store): void {
   app.post<{ Params: { id: string } }>('/api/prospects/:id/updates', (request) => {

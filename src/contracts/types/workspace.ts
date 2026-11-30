@@ -1,6 +1,6 @@
-import type { Role } from './fact';
-import type { Evaluation, Lane, Reason } from './evaluation';
-import type { Prospect } from './prospect';
+import type { Role } from './fact.js';
+import type { Evaluation, Lane, Reason } from './evaluation.js';
+import type { Prospect } from './prospect.js';
 
 export interface ProspectView extends Prospect {
   evaluation: Evaluation | null;

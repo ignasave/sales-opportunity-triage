@@ -1,5 +1,5 @@
-import type { Prospect } from '../contracts/types/prospect';
-import { classify, type Classification } from './classify';
+import type { Prospect } from '../contracts/types/prospect.js';
+import { classify, type Classification } from './classify.js';
 
 const GROUPS = ['advance_pressing', 'qualify', 'advance_later', 'hold'] as const;
 const SORT_KEYS = ['group', 'window', 'fit', 'value'] as const;

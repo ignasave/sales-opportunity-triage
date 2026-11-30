@@ -1,5 +1,5 @@
-import type { Facts } from './fact';
-import type { Lane, QuestionCode } from './evaluation';
+import type { Facts } from './fact.js';
+import type { Lane, QuestionCode } from './evaluation.js';
 
 export type Fit = 'strong' | 'apparent' | 'mixed' | 'poor';
 export type OwnerId = 'manager' | 'rep_1' | 'rep_2';

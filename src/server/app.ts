@@ -1,13 +1,13 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import basicAuth from '@fastify/basic-auth';
 import Fastify from 'fastify';
-import type { Db } from './db/client';
-import { AppError, sendError } from './errors';
-import { registerPlanRoute } from './routes/plan';
-import { registerResetRoute } from './routes/reset';
-import { registerUpdatesRoute } from './routes/updates';
-import { registerWorkspaceRoute } from './routes/workspace';
-import { createStore } from './store';
+import type { Db } from './db/client.js';
+import { AppError, sendError } from './errors.js';
+import { registerPlanRoute } from './routes/plan.js';
+import { registerResetRoute } from './routes/reset.js';
+import { registerUpdatesRoute } from './routes/updates.js';
+import { registerWorkspaceRoute } from './routes/workspace.js';
+import { createStore } from './store.js';
 
 export interface AppOptions {
   db: Db;

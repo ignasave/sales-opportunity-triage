@@ -1,6 +1,6 @@
-import type { Prospect } from '../contracts/types/prospect';
-import type { Db } from './db/client';
-import { prospects, workspace } from './db/schema';
+import type { Prospect } from '../contracts/types/prospect.js';
+import type { Db } from './db/client.js';
+import { prospects, workspace } from './db/schema.js';
 
 /**
  * Inserts the workspace row and the prospects in one transaction.

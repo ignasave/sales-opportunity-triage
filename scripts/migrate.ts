@@ -1,5 +1,5 @@
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
-import { createDb } from '../src/server/db/client';
+import { createDb } from '../src/server/db/client.js';
 
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) {

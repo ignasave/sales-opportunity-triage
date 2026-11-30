@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { Fact, Facts } from '../contracts/types/fact';
-import type { Fit } from '../contracts/types/prospect';
-import { seedProspects } from '../server/seed-data';
-import { decideLane } from './lane';
+import type { Fact, Facts } from '../contracts/types/fact.js';
+import type { Fit } from '../contracts/types/prospect.js';
+import { seedProspects } from '../server/seed-data.js';
+import { decideLane } from './lane.js';
 
 const known = <V>(value: V): Fact<V> => ({
   status: 'known',

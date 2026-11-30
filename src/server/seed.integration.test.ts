@@ -1,10 +1,10 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { closeDb, emptyTables, testDatabaseUrl } from '../../tests/helpers/test-db';
-import type { Prospect } from '../contracts/types/prospect';
-import { createDb } from './db/client';
-import { prospects, workspace } from './db/schema';
-import { seedDatabase } from './seed';
-import { seedProspects } from './seed-data';
+import { closeDb, emptyTables, testDatabaseUrl } from '../../tests/helpers/test-db.js';
+import type { Prospect } from '../contracts/types/prospect.js';
+import { createDb } from './db/client.js';
+import { prospects, workspace } from './db/schema.js';
+import { seedDatabase } from './seed.js';
+import { seedProspects } from './seed-data.js';
 
 const db = createDb(testDatabaseUrl());
 const template = seedProspects[0] as Prospect;

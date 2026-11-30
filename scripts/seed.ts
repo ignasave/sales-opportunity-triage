@@ -1,6 +1,6 @@
-import { createDb } from '../src/server/db/client';
-import { seedDatabase } from '../src/server/seed';
-import { seedProspects } from '../src/server/seed-data';
+import { createDb } from '../src/server/db/client.js';
+import { seedDatabase } from '../src/server/seed.js';
+import { seedProspects } from '../src/server/seed-data.js';
 
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) {

@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
-import { planInputSchema } from '../../contracts/schemas';
-import { AppError } from '../errors';
-import type { Store } from '../store';
+import { planInputSchema } from '../../contracts/schemas.js';
+import { AppError } from '../errors.js';
+import type { Store } from '../store.js';
 
 export function registerPlanRoute(app: FastifyInstance, store: Store): void {
   app.put('/api/plan', (request) => {

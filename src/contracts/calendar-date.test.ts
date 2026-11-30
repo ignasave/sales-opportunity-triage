@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareCalendarDates, parseCalendarDate } from './calendar-date';
+import { compareCalendarDates, parseCalendarDate } from './calendar-date.js';
 
 describe('parseCalendarDate', () => {
   it('reads a real date as UTC midnight', () => {

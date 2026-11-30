@@ -1,7 +1,7 @@
-import { MIN_TEXT_LENGTH, type PlanInput } from '../contracts/schemas';
-import type { Prospect } from '../contracts/types/prospect';
-import type { Plan } from '../contracts/types/workspace';
-import { evaluateAll } from './evaluate';
+import { MIN_TEXT_LENGTH, type PlanInput } from '../contracts/schemas.js';
+import type { Prospect } from '../contracts/types/prospect.js';
+import type { Plan } from '../contracts/types/workspace.js';
+import { evaluateAll } from './evaluate.js';
 
 /**
  * Checks the manager's choice against the current suggestion and builds the plan to store.

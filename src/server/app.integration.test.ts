@@ -1,8 +1,8 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { basicAuth, closeDb, testDatabaseUrl, testLogin } from '../../tests/helpers/test-db';
-import { buildApp } from './app';
-import { readConfig } from './config';
-import { createDb } from './db/client';
+import { basicAuth, closeDb, testDatabaseUrl, testLogin } from '../../tests/helpers/test-db.js';
+import { buildApp } from './app.js';
+import { readConfig } from './config.js';
+import { createDb } from './db/client.js';
 
 const db = createDb(testDatabaseUrl());
 const app = await buildApp({ db, ...testLogin });

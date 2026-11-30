@@ -1,5 +1,5 @@
-import type { QuestionCode } from '../contracts/types/evaluation';
-import type { Prospect } from '../contracts/types/prospect';
+import type { QuestionCode } from '../contracts/types/evaluation.js';
+import type { Prospect } from '../contracts/types/prospect.js';
 
 /**
  * The question a Qualify prospect needs answered: the first that applies.

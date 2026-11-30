@@ -1,6 +1,6 @@
-import type { Lane, Reason } from '../contracts/types/evaluation';
-import type { FactKey } from '../contracts/types/fact';
-import type { Prospect } from '../contracts/types/prospect';
+import type { Lane, Reason } from '../contracts/types/evaluation.js';
+import type { FactKey } from '../contracts/types/fact.js';
+import type { Prospect } from '../contracts/types/prospect.js';
 
 /**
  * First match wins: Hold, then Advance, then Qualify (D14, D33).

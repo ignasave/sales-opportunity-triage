@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { Prospect } from '../contracts/types/prospect';
-import { seedProspects } from '../server/seed-data';
-import { evaluateAll } from './evaluate';
-import { buildPlan } from './plan';
+import type { Prospect } from '../contracts/types/prospect.js';
+import { seedProspects } from '../server/seed-data.js';
+import { evaluateAll } from './evaluate.js';
+import { buildPlan } from './plan.js';
 
 const NOW = '2026-11-30T15:00:00.000Z';
 const REASON = 'Their budget call is today';

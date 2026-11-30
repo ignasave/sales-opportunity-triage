@@ -7,7 +7,7 @@ import {
   planInputSchema,
   prospectSchema,
   updateInputSchema,
-} from './schemas';
+} from './schemas.js';
 
 const notAsked = {
   status: 'not_asked',

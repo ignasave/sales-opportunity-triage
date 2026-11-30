@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { Prospect } from '../contracts/types/prospect';
-import { seedProspects } from '../server/seed-data';
-import { classify } from './classify';
-import { PRESSING_WINDOW_DAYS } from './constants';
+import type { Prospect } from '../contracts/types/prospect.js';
+import { seedProspects } from '../server/seed-data.js';
+import { classify } from './classify.js';
+import { PRESSING_WINDOW_DAYS } from './constants.js';
 
 const seed = (name: string) => seedProspects.find((p) => p.name === name) as Prospect;
 const birchIn = (days: number): Prospect => {

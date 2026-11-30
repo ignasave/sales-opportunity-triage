@@ -6,12 +6,12 @@ import {
   emptyTables,
   testDatabaseUrl,
   testLogin,
-} from '../../tests/helpers/test-db';
-import { buildApp } from './app';
-import { createDb } from './db/client';
-import { changes, prospects, workspace } from './db/schema';
-import { seedDatabase } from './seed';
-import { seedProspects } from './seed-data';
+} from '../../tests/helpers/test-db.js';
+import { buildApp } from './app.js';
+import { createDb } from './db/client.js';
+import { changes, prospects, workspace } from './db/schema.js';
+import { seedDatabase } from './seed.js';
+import { seedProspects } from './seed-data.js';
 
 const db = createDb(testDatabaseUrl());
 const app = await buildApp({ db, ...testLogin });

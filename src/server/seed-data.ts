@@ -1,5 +1,5 @@
-import type { DecisionWindow, Fact, Facts, SpecialRequest } from '../contracts/types/fact';
-import type { Fit, Prospect } from '../contracts/types/prospect';
+import type { DecisionWindow, Fact, Facts, SpecialRequest } from '../contracts/types/fact.js';
+import type { Fit, Prospect } from '../contracts/types/prospect.js';
 
 /** When the brief was read. Seeded facts carry it, since nobody recorded them in the app. */
 const BRIEF_READ_AT = '2026-11-30T00:00:00.000Z';
