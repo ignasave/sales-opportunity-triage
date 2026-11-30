@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { factsSchema, fitSchema, nextActionSchema, ownerSchema, prospectSchema } from './schemas';
+import {
+  factsSchema,
+  fitSchema,
+  nextActionSchema,
+  ownerSchema,
+  prospectSchema,
+  updateInputSchema,
+} from './schemas';
 
 const notAsked = {
   status: 'not_asked',
@@ -158,5 +165,69 @@ describe('prospectSchema', () => {
   it.each([0, 1, 7, 100])('accepts a list of %d prospects', (count) => {
     const list = Array.from({ length: count }, (_, i) => ({ ...prospect, id: `p${i}` }));
     expect(accepts(prospectSchema.array(), list)).toBe(true);
+  });
+});
+
+describe('updateInputSchema', () => {
+  const base = { version: 1, role: 'rep' };
+  const draft = {
+    text: 'Call the buyer about the contract',
+    owner: 'rep_1',
+    followUpDate: '2026-12-02',
+  };
+
+  it('accepts a version and a role alone, since absent parts mean unchanged', () => {
+    expect(updateInputSchema.parse(base)).toEqual(base);
+  });
+
+  it('accepts facts, fit and an action together', () => {
+    const input = {
+      ...base,
+      role: 'manager',
+      facts: {
+        decision_maker: { status: 'known', value: 'Ana signs', sourceNote: 'Call' },
+        decision_window: { status: 'not_asked' },
+      },
+      fit: { value: 'strong', reason: 'Matches our best customers' },
+      action: draft,
+    };
+    expect(accepts(updateInputSchema, input)).toBe(true);
+  });
+
+  it('accepts a null action, which removes it, and a partly filled action', () => {
+    expect(accepts(updateInputSchema, { ...base, action: null })).toBe(true);
+    expect(accepts(updateInputSchema, { ...base, action: {} })).toBe(true);
+    expect(accepts(updateInputSchema, { ...base, action: { text: '', owner: null } })).toBe(true);
+    expect(accepts(updateInputSchema, { ...base, action: { followUpDate: '2026-02-30' } })).toBe(
+      true,
+    );
+  });
+
+  it('accepts a fit without a reason, so the rules can ask for it', () => {
+    expect(accepts(updateInputSchema, { ...base, fit: { value: 'strong' } })).toBe(true);
+    expect(accepts(updateInputSchema, { ...base, fit: { value: 'great', reason: 'r' } })).toBe(
+      false,
+    );
+    expect(accepts(updateInputSchema, { ...base, fit: {} })).toBe(false);
+  });
+
+  it.each([
+    ['an unknown top-level key', { ...base, name: 'Renamed' }],
+    ['an unknown fact key', { ...base, facts: { headcount: { status: 'not_asked' } } }],
+    ['an unknown key in a fact', { ...base, facts: { budget: { status: 'known', by: 'x' } } }],
+    ['an unknown fact status', { ...base, facts: { budget: { status: 'guessed' } } }],
+    ['an unknown key in the action', { ...base, action: { ...draft, savedForLane: 'advance' } }],
+    ['an unknown owner', { ...base, action: { ...draft, owner: 'rep_3' } }],
+    ['an empty owner', { ...base, action: { ...draft, owner: '' } }],
+    ['an unknown role', { ...base, role: 'admin' }],
+    ['a missing role', { version: 1 }],
+    ['a missing version', { role: 'rep' }],
+    ['a version of zero', { ...base, version: 0 }],
+    ['a fractional version', { ...base, version: 1.5 }],
+    ['a text version', { ...base, version: '1' }],
+    ['null', null],
+    ['an empty object', {}],
+  ])('refuses %s', (_name, input) => {
+    expect(accepts(updateInputSchema, input)).toBe(false);
   });
 });

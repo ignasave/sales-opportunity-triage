@@ -81,3 +81,41 @@ export const prospectSchema = z.strictObject({
   nextAction: nextActionSchema.nullable(),
   version: z.number().int().min(1),
 }) satisfies z.ZodType<Prospect>;
+
+const roleSchema = z.enum(['manager', 'rep']);
+
+/** What a rep sends for one fact. The rules check that only `known` carries a value. */
+const factInputSchema = z.strictObject({
+  status: z.enum(['known', 'known_missing', 'not_asked']),
+  value: z.unknown().optional(),
+  sourceNote: z.string().nullish(),
+});
+
+/**
+ * One update: an absent part is unchanged, and a null action removes the action.
+ * The action may be partly filled here, so the rules can name every missing field.
+ */
+export const updateInputSchema = z.strictObject({
+  version: z.number().int().min(1),
+  role: roleSchema,
+  facts: z
+    .strictObject({
+      decision_maker: factInputSchema,
+      budget: factInputSchema,
+      decision_window: factInputSchema,
+      special_request: factInputSchema,
+    })
+    .partial()
+    .optional(),
+  fit: z.strictObject({ value: fitSchema, reason: z.string().nullish() }).optional(),
+  action: z
+    .strictObject({
+      text: z.string().nullish(),
+      owner: ownerSchema.nullish(),
+      followUpDate: z.string().nullish(),
+    })
+    .nullable()
+    .optional(),
+});
+
+export type UpdateInput = z.infer<typeof updateInputSchema>;
