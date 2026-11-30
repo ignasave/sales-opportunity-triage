@@ -1,0 +1,37 @@
+import type { WorkspaceView } from '../contracts/types/workspace';
+
+/** A response the server refused, with its stable code. A network failure is any other error. */
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    message: string,
+    readonly details?: unknown,
+  ) {
+    super(message);
+  }
+}
+
+async function call<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+  const response = await fetch(path, {
+    method,
+    credentials: 'same-origin',
+    headers: body === undefined ? undefined : { 'content-type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new ApiError(
+      response.status,
+      data?.code ?? 'UNKNOWN',
+      data?.message ?? response.statusText,
+      data?.details,
+    );
+  }
+  return data as T;
+}
+
+export const getWorkspace = () => call<WorkspaceView>('/api/workspace');
+
+export const resetWorkspace = (sampleDay: string) =>
+  call<WorkspaceView>('/api/reset', 'POST', { sampleDay });
