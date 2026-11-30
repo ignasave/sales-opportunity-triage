@@ -80,6 +80,16 @@ export const en = {
   },
   support: { supported: 'supported', unsupported: 'not supported', unclear: 'support unclear' },
   owner: { manager: 'Manager', rep_1: 'Rep 1', rep_2: 'Rep 2' },
+  role: { manager: 'Manager', rep: 'Rep' },
+  history: {
+    title: 'History',
+    help: 'Every saved update and confirmed plan since the last Reset, newest first.',
+    none: 'Nothing has been recorded yet.',
+    update: 'Update',
+    plan: 'Plan confirmed',
+    planLabel: "Today's plan",
+    change: '{{label}}: {{before}} → {{after}}',
+  },
   prospect: {
     back: 'Back to the queue',
     notFound: 'There is no prospect "{{id}}".',
@@ -106,7 +116,7 @@ export const en = {
         'To change this result, revise the fit, the decision window, the buyer or the budget.',
     },
     action: 'Next action',
-    actionText: '{{text}} Owner: $t(owner.{{owner}}). Follow-up: {{followUpDate}}.',
+    actionText: '{{text}} · Owner: $t(owner.{{owner}}) · Follow-up: {{followUpDate}}',
     noAction: 'No next action has been recorded yet.',
   },
   question: {

@@ -56,3 +56,35 @@ test('says so when the prospect does not exist, with a way back', async ({ page 
   await page.getByRole('link', { name: 'Back to the queue' }).click();
   await expect(page.getByRole('table').getByRole('link')).toHaveCount(6);
 });
+
+test('lists the updates and plans with role, time and before and after', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/prospects/cedar');
+  const history = page.getByRole('region', { name: 'History' });
+  await expect(history).toContainText('Nothing has been recorded yet.');
+
+  const { revision, prospects } = await (await request.get('/api/workspace')).json();
+  const version = prospects.find((p: { id: string }) => p.id === 'cedar').version;
+  const fact = { status: 'known', value: 'Ana signs', sourceNote: 'Call on Monday' };
+  const update = { version, role: 'rep', facts: { decision_maker: fact } };
+  expect((await request.post('/api/prospects/cedar/updates', { data: update })).status()).toBe(200);
+  const slots = ['birch', 'delta', 'cedar'].map((prospectId) => ({ prospectId }));
+  const plan = { revision: revision + 1, role: 'manager', slots };
+  expect((await request.put('/api/plan', { data: plan })).status()).toBe(200);
+
+  await page.reload();
+  const entries = history.getByRole('listitem');
+  await expect(entries.nth(0)).toContainText(
+    /Plan confirmed · Manager · \w{3} \d+, \d{4} \d\d:\d\d/,
+  );
+  await expect(entries.nth(0)).toContainText("Today's plan: None → Birch, Delta, Cedar");
+  await expect(entries.nth(1)).toContainText('Update · Rep');
+  await expect(entries.nth(1)).toContainText('Buyer: Not asked → Confirmed: Ana signs');
+  await expect(entries.nth(1)).toContainText(
+    'Question to answer: Who signs, by when? → When will they decide?',
+  );
+  await page.goto('/prospects/birch');
+  await expect(history.getByRole('listitem')).toHaveCount(1); // the plan only
+});
