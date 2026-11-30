@@ -1,0 +1,43 @@
+import type { Role } from './fact';
+import type { Evaluation, Lane, Reason } from './evaluation';
+import type { Prospect } from './prospect';
+
+export interface ProspectView extends Prospect {
+  evaluation: Evaluation | null;
+}
+
+export interface PlanSlot {
+  prospectId: string;
+  suggested: boolean;
+  overrideReason: string | null;
+  /** Lane and reasons as they stood when the plan was confirmed. */
+  lane: Lane;
+  reasons: Reason[];
+}
+
+export interface Plan {
+  confirmedAt: string;
+  confirmedBy: Role;
+  slots: PlanSlot[];
+}
+
+export interface HistoryEntry {
+  id: string;
+  prospectId: string | null;
+  kind: 'update' | 'plan';
+  role: Role;
+  at: string;
+  summary: string;
+  before: unknown;
+  after: unknown;
+}
+
+export interface WorkspaceView {
+  /** Calendar date, YYYY-MM-DD. Changes only on seed or Reset. */
+  sampleDay: string;
+  revision: number;
+  prospects: ProspectView[];
+  suggestion: string[];
+  plan: Plan | null;
+  history: HistoryEntry[];
+}
