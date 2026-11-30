@@ -10,6 +10,13 @@ export const en = {
     tryAgain: 'Try again',
     reset: 'Reset',
   },
+  queue: {
+    filterBy: {
+      search: 'name contains "{{search}}"',
+      lane: 'lane is $t(lane.{{lane}})',
+      fit: 'fit is $t(fit.{{fit}})',
+    },
+  },
   value: { label: 'Potential annual contract value (USD)' },
   lane: { advance: 'Advance', qualify: 'Qualify', hold: 'Hold' },
   fit: { strong: 'Strong', apparent: 'Apparent', mixed: 'Mixed', poor: 'Poor' },
