@@ -47,10 +47,40 @@ describe('GET /api/workspace', () => {
     expect(cedar).toMatchObject({ ...seedProspects[2] });
   });
 
+  it('returns the seeds in queue order with lane, question, position, reasons and suggestion', async () => {
+    await seedDatabase(db, seedProspects, '2026-11-30');
+    const view = await readWorkspace();
+
+    expect(view.suggestion).toEqual(['birch', 'delta', 'cedar']);
+    const rows = view.prospects.map((p) => [
+      p.name,
+      p.evaluation?.position,
+      p.evaluation?.lane,
+      p.evaluation?.question,
+      p.evaluation?.suggested,
+      p.evaluation?.whyNot?.code ?? null,
+    ]);
+    expect(rows).toEqual([
+      ['Birch', 1, 'advance', null, true, null],
+      ['Delta', 2, 'advance', null, true, null],
+      ['Cedar', 3, 'qualify', 'who_and_when', true, null],
+      ['Fern', 4, 'qualify', 'buyer_and_budget', false, 'why_not.below_slots'],
+      ['Elm', 5, 'qualify', 'request_unclear', false, 'why_not.below_slots'],
+      ['Alder', 6, 'hold', null, false, 'why_not.hold'],
+    ]);
+    for (const prospect of view.prospects) {
+      expect(prospect.evaluation?.reasons.length).toBeGreaterThanOrEqual(2);
+    }
+    expect(view.prospects[0]?.evaluation?.alsoAsk).toEqual(['budget']);
+  });
+
   it.each([0, 1, 7, 100])('returns %d prospects when that many are seeded', async (count) => {
     const seed = Array.from({ length: count }, (_, i) => ({ ...template, id: `p${i}` }));
     await seedDatabase(db, seed, '2026-11-30');
-    expect((await readWorkspace()).prospects).toHaveLength(count);
+    const view = await readWorkspace();
+    expect(view.prospects).toHaveLength(count);
+    expect(view.prospects.map((p) => p.evaluation?.position)).toEqual(seed.map((_, i) => i + 1));
+    expect(view.suggestion).toEqual([]); // the template is Alder, on Hold
   });
 
   it('answers 503 NOT_SEEDED before the database is seeded', async () => {

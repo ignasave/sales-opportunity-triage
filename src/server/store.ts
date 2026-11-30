@@ -1,6 +1,7 @@
-import { asc, max, sql } from 'drizzle-orm';
+import { max, sql } from 'drizzle-orm';
 import type { Prospect } from '../contracts/types/prospect';
 import type { WorkspaceView } from '../contracts/types/workspace';
+import { evaluateAll } from '../domain/evaluate';
 import type { Db } from './db/client';
 import { changes, prospects, workspace } from './db/schema';
 import { AppError } from './errors';
@@ -11,12 +12,17 @@ export function createStore(db: Db, seed: Prospect[] = seedProspects) {
   async function readWorkspace(): Promise<WorkspaceView> {
     const [row] = await db.select().from(workspace);
     if (!row) throw new AppError(503, 'NOT_SEEDED', 'Run pnpm db:seed first.');
-    const stored = await db.select().from(prospects).orderBy(asc(prospects.name));
+    // Lane, reasons and order are computed on every read and never stored (FR-5).
+    const stored = await db.select().from(prospects);
+    const { evaluations, suggestion } = evaluateAll(stored);
+    const position = (id: string) => evaluations[id]?.position ?? 0;
     return {
       sampleDay: row.sampleDay,
       revision: row.revision,
-      prospects: stored.map((prospect) => ({ ...prospect, evaluation: null })),
-      suggestion: [],
+      prospects: stored
+        .map((prospect) => ({ ...prospect, evaluation: evaluations[prospect.id] ?? null }))
+        .sort((a, b) => position(a.id) - position(b.id)),
+      suggestion,
       plan: row.plan,
       history: [],
     };
