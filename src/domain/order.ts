@@ -2,6 +2,7 @@ import type { Prospect } from '../contracts/types/prospect';
 import { classify, type Classification } from './classify';
 
 const GROUPS = ['advance_pressing', 'qualify', 'advance_later', 'hold'] as const;
+const SORT_KEYS = ['group', 'window', 'fit', 'value'] as const;
 
 export interface QueueEntry {
   prospect: Prospect;
@@ -34,9 +35,8 @@ export function orderQueue(prospects: Prospect[]): QueueEntry[] {
       },
     };
   });
-  type Keys = (typeof keyed)[number]['keys'];
-  const firstDifference = (a: Keys, b: Keys) =>
-    (['group', 'window', 'fit', 'value'] as const).find((key) => a[key] !== b[key]);
+  const firstDifference = (a: Record<(typeof SORT_KEYS)[number], number>, b: typeof a) =>
+    SORT_KEYS.find((key) => a[key] !== b[key]);
 
   keyed.sort((a, b) => {
     const key = firstDifference(a.keys, b.keys);
