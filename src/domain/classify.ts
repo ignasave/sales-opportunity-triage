@@ -1,10 +1,10 @@
 import type { QuestionCode } from '../contracts/types/evaluation';
 import type { Prospect } from '../contracts/types/prospect';
 import { PRESSING_WINDOW_DAYS } from './constants';
-import { decideLane, type LaneDecision } from './lane';
+import { decideLane } from './lane';
 import { chooseQuestion } from './question';
 
-export interface Classification extends LaneDecision {
+export interface Classification extends ReturnType<typeof decideLane> {
   /** Null unless the lane is Qualify. */
   question: QuestionCode | null;
   /** Advance with a stated decision within PRESSING_WINDOW_DAYS. */

@@ -2,19 +2,16 @@ import type { Lane, Reason } from '../contracts/types/evaluation';
 import type { FactKey } from '../contracts/types/fact';
 import type { Prospect } from '../contracts/types/prospect';
 
-export interface LaneDecision {
-  lane: Lane;
-  /** Codes with parameters. The interface turns them into text (D37). */
-  reasons: Reason[];
-  /** For Advance: the buyer or budget that is still unconfirmed. */
-  alsoAsk: FactKey[];
-}
-
 /**
  * First match wins: Hold, then Advance, then Qualify (D14, D33).
  * An unknown fact never causes Hold, and an unknown decision window always prevents Advance (D29).
+ * Reasons are codes with parameters (D37). `alsoAsk` is the buyer or budget still unconfirmed.
  */
-export function decideLane({ fit, facts }: Pick<Prospect, 'fit' | 'facts'>): LaneDecision {
+export function decideLane({ fit, facts }: Pick<Prospect, 'fit' | 'facts'>): {
+  lane: Lane;
+  reasons: Reason[];
+  alsoAsk: FactKey[];
+} {
   const request = facts.special_request.value;
 
   const disqualifiers: Reason[] = [];
