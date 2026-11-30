@@ -4,8 +4,11 @@ import type { Facts } from '../contracts/types/fact';
 import type { NextAction, Prospect } from '../contracts/types/prospect';
 import { classify } from './classify';
 
-type Details = Record<string, unknown>;
-const refuse = (code: string, details: Details = {}) => ({ ok: false as const, code, details });
+const refuse = (code: string, details: Record<string, unknown> = {}) => ({
+  ok: false as const,
+  code,
+  details,
+});
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 /**
