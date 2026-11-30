@@ -1,0 +1,252 @@
+{
+  "storyId": "US-007",
+  "prdSha": "3dda2d2d680bc1b83b0a90cbb29de89c2cbe7f132c5263a334bbb53090117113",
+  "acs": [
+    "`POST /api/prospects/:id/updates` takes the version, a role label and any of facts, fit with reason, or action",
+    "An action missing text, owner or date returns 400 `INCOMPLETE_ACTION` listing each missing field, and saves nothing",
+    "Text or a reason under 10 characters after trimming, an unknown owner, Feb 30 and a date before the sample day are refused. The sample day is accepted.",
+    "A fit change without a reason returns 400 `REASON_REQUIRED`",
+    "An outdated version returns 409 `VERSION_CONFLICT`. Repeating a saved request records one change.",
+    "An update that changes nothing returns 400 `NO_CHANGE`. Re-sending the same action when its saved lane or question differs from the current one succeeds and updates both.",
+    "Omitted fields are unchanged. A saved update raises the prospect version and the workspace revision.",
+    "A saved action records the lane and question after the update. A null action removes it.",
+    "A `changes` row holds before and after facts, fit, action, lane and position, and the response returns them",
+    "If the `changes` insert fails, the prospect is unchanged",
+    "Typecheck/lint passes"
+  ],
+  "contracts": {
+    "env_vars": {
+      "DATABASE_URL": {
+        "value": "DATABASE_URL"
+      },
+      "TEST_DATABASE_URL": {
+        "value": "TEST_DATABASE_URL"
+      },
+      "DEMO_USER": {
+        "value": "DEMO_USER"
+      },
+      "DEMO_PASSWORD": {
+        "value": "DEMO_PASSWORD"
+      },
+      "PUBLIC_URL": {
+        "value": "PUBLIC_URL"
+      }
+    },
+    "api_routes": {
+      "workspace": {
+        "value": "GET /api/workspace"
+      },
+      "reset": {
+        "value": "POST /api/reset"
+      },
+      "updates": {
+        "value": "POST /api/prospects/:id/updates"
+      },
+      "plan": {
+        "value": "PUT /api/plan"
+      }
+    },
+    "error_codes": {
+      "version_conflict": {
+        "value": "VERSION_CONFLICT",
+        "pattern": "^[A-Z_]+$"
+      },
+      "incomplete_action": {
+        "value": "INCOMPLETE_ACTION",
+        "pattern": "^[A-Z_]+$"
+      },
+      "invalid_action": {
+        "value": "INVALID_ACTION",
+        "pattern": "^[A-Z_]+$"
+      },
+      "invalid_date": {
+        "value": "INVALID_DATE",
+        "pattern": "^[A-Z_]+$"
+      },
+      "invalid_fact": {
+        "value": "INVALID_FACT",
+        "pattern": "^[A-Z_]+$"
+      },
+      "invalid_input": {
+        "value": "INVALID_INPUT",
+        "pattern": "^[A-Z_]+$"
+      },
+      "invalid_plan": {
+        "value": "INVALID_PLAN",
+        "pattern": "^[A-Z_]+$"
+      },
+      "reason_required": {
+        "value": "REASON_REQUIRED",
+        "pattern": "^[A-Z_]+$"
+      },
+      "no_change": {
+        "value": "NO_CHANGE",
+        "pattern": "^[A-Z_]+$"
+      },
+      "prospect_not_found": {
+        "value": "PROSPECT_NOT_FOUND",
+        "pattern": "^[A-Z_]+$"
+      }
+    },
+    "constants": {
+      "pressing_window_days": {
+        "value": "PRESSING_WINDOW_DAYS = 30"
+      },
+      "slot_count": {
+        "value": "SLOT_COUNT = 3"
+      },
+      "min_text_length": {
+        "value": "10 characters after trimming, for action text and reasons"
+      },
+      "prospect_ids": {
+        "value": "lowercase name, for example cedar"
+      }
+    },
+    "shared_types": {
+      "facts": {
+        "value": "Facts",
+        "pattern": "^[A-Z][a-zA-Z]*$",
+        "definitionFile": "src/contracts/types/fact.ts",
+        "owner": "US-002",
+        "consumers": [
+          "US-003",
+          "US-005",
+          "US-006",
+          "US-007",
+          "US-009",
+          "US-010",
+          "US-011"
+        ],
+        "shape": {
+          "properties": [
+            {
+              "name": "days",
+              "type": "number"
+            },
+            {
+              "name": "asStated",
+              "type": "string"
+            }
+          ],
+          "methods": []
+        },
+        "definition": "export type Role = 'manager' | 'rep';\nexport type FactStatus = 'known' | 'known_missing' | 'not_asked';\nexport type RequestSupport = 'supported' | 'unsupported' | 'unclear';\n\n/** A value exists only when the status is `known`. An unknown never holds a placeholder. */\nexport type Fact<V> =\n  | { status: 'known'; value: V; sourceNote: string; recordedBy: Role | 'seed'; recordedAt: string }\n  | {\n      status: 'known_missing' | 'not_asked';\n      value: null;\n      sourceNote: string | null;\n      recordedBy: Role | 'seed' | null;\n      recordedAt: string | null;\n    };\n\nexport interface DecisionWindow {\n  /** Whole days from the sample day. */\n  days: number;\n  /** The words the prospect used, for example \"within 14 days\". */\n  asStated: string;\n}\n\nexport interface SpecialRequest {\n  text: string;\n  support: RequestSupport;\n}\n\n/** For `decision_maker` and `budget`, `known` means confirmed, in the words as stated. */\nexport interface Facts {\n  decision_maker: Fact<string>;\n  budget: Fact<string>;\n  decision_window: Fact<DecisionWindow>;\n  special_request: Fact<SpecialRequest>;\n}\n\nexport type FactKey = keyof Facts;\n"
+      },
+      "evaluation": {
+        "value": "Evaluation",
+        "pattern": "^[A-Z][a-zA-Z]*$",
+        "definitionFile": "src/contracts/types/evaluation.ts",
+        "owner": "US-002",
+        "consumers": [
+          "US-005",
+          "US-006",
+          "US-007",
+          "US-008",
+          "US-009",
+          "US-010",
+          "US-012"
+        ],
+        "shape": {
+          "properties": [
+            {
+              "name": "code",
+              "type": "string"
+            },
+            {
+              "name": "params",
+              "type": "Record<string, string | number>"
+            }
+          ],
+          "methods": []
+        },
+        "definition": "import type { FactKey } from './fact';\n\nexport type Lane = 'advance' | 'qualify' | 'hold';\n\nexport type QuestionCode =\n  | 'request_unclear'\n  | 'window_missing'\n  | 'who_and_when'\n  | 'buyer_and_budget'\n  | 'fit_apparent'\n  | 'fit_mixed';\n\n/** A rule's explanation as a code. The interface turns it into text. */\nexport interface Reason {\n  code: string;\n  params: Record<string, string | number>;\n}\n\n/** Computed from facts and fit on every read. Never stored on the prospect. */\nexport interface Evaluation {\n  lane: Lane;\n  question: QuestionCode | null;\n  alsoAsk: FactKey[];\n  position: number;\n  suggested: boolean;\n  reasons: Reason[];\n  whyNot: Reason | null;\n}\n"
+      },
+      "prospect": {
+        "value": "Prospect",
+        "pattern": "^[A-Z][a-zA-Z]*$",
+        "definitionFile": "src/contracts/types/prospect.ts",
+        "owner": "US-002",
+        "consumers": [
+          "US-003",
+          "US-005",
+          "US-006",
+          "US-007",
+          "US-008",
+          "US-009",
+          "US-010",
+          "US-011",
+          "US-012"
+        ],
+        "shape": {
+          "properties": [
+            {
+              "name": "text",
+              "type": "string"
+            },
+            {
+              "name": "owner",
+              "type": "OwnerId"
+            },
+            {
+              "name": "followUpDate",
+              "type": "string"
+            },
+            {
+              "name": "savedForLane",
+              "type": "Lane"
+            },
+            {
+              "name": "savedForQuestion",
+              "type": "QuestionCode | null"
+            }
+          ],
+          "methods": []
+        },
+        "definition": "import type { Facts } from './fact';\nimport type { Lane, QuestionCode } from './evaluation';\n\nexport type Fit = 'strong' | 'apparent' | 'mixed' | 'poor';\nexport type OwnerId = 'manager' | 'rep_1' | 'rep_2';\n\nexport interface NextAction {\n  text: string;\n  owner: OwnerId;\n  /** Calendar date, YYYY-MM-DD, on or after the sample day. */\n  followUpDate: string;\n  savedForLane: Lane;\n  savedForQuestion: QuestionCode | null;\n}\n\nexport interface Prospect {\n  id: string;\n  name: string;\n  /** Potential annual contract value in whole USD. Not revenue won. */\n  potentialAcvUsd: number;\n  fit: Fit;\n  fitReason: string | null;\n  facts: Facts;\n  nextAction: NextAction | null;\n  version: number;\n}\n"
+      },
+      "workspace_view": {
+        "value": "WorkspaceView",
+        "pattern": "^[A-Z][a-zA-Z]*$",
+        "definitionFile": "src/contracts/types/workspace.ts",
+        "owner": "US-002",
+        "consumers": [
+          "US-003",
+          "US-004",
+          "US-006",
+          "US-008",
+          "US-009",
+          "US-010",
+          "US-012"
+        ],
+        "shape": {
+          "properties": [
+            {
+              "name": "evaluation",
+              "type": "Evaluation | null"
+            }
+          ],
+          "methods": []
+        },
+        "definition": "import type { Role } from './fact';\nimport type { Evaluation, Lane, Reason } from './evaluation';\nimport type { Prospect } from './prospect';\n\nexport interface ProspectView extends Prospect {\n  evaluation: Evaluation | null;\n}\n\nexport interface PlanSlot {\n  prospectId: string;\n  suggested: boolean;\n  overrideReason: string | null;\n  /** Lane and reasons as they stood when the plan was confirmed. */\n  lane: Lane;\n  reasons: Reason[];\n}\n\nexport interface Plan {\n  confirmedAt: string;\n  confirmedBy: Role;\n  slots: PlanSlot[];\n}\n\nexport interface HistoryEntry {\n  id: string;\n  prospectId: string | null;\n  kind: 'update' | 'plan';\n  role: Role;\n  at: string;\n  summary: string;\n  before: unknown;\n  after: unknown;\n}\n\nexport interface WorkspaceView {\n  /** Calendar date, YYYY-MM-DD. Changes only on seed or Reset. */\n  sampleDay: string;\n  revision: number;\n  prospects: ProspectView[];\n  suggestion: string[];\n  plan: Plan | null;\n  history: HistoryEntry[];\n}\n"
+      }
+    }
+  },
+  "files": [
+    "src/contracts/schemas.test.ts",
+    "src/contracts/schemas.ts",
+    "src/domain/apply-update.test.ts",
+    "src/domain/apply-update.ts",
+    "src/server/app.ts",
+    "src/server/routes/updates.ts",
+    "src/server/store.ts",
+    "src/server/updates.integration.test.ts"
+  ],
+  "expectedTests": [
+    "pnpm vitest run src/contracts/schemas.test.ts",
+    "pnpm vitest run src/domain/apply-update.test.ts",
+    "pnpm test:integration -- src/server/updates.integration.test.ts"
+  ],
+  "otherCommands": [],
+  "plannedBy": "ql-plan",
+  "plannedAt": "2026-11-30T19:49:58Z"
+}

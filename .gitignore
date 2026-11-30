@@ -1,0 +1,7 @@
+*.local.md
+.playwright-mcp/
+.ql-wt/
+.quantum-logs/
+quantum.json.tmp
+quantum.json
+.quantum-reground.md
