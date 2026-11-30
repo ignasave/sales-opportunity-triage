@@ -36,3 +36,15 @@ jobs:
       - run: pnpm verify
       - run: pnpm db:migrate
       - run: pnpm test:integration
+      # The browser tests start the app themselves, with test credentials from playwright.config.ts.
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm db:seed
+      - run: pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
