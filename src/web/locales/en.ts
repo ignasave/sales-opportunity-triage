@@ -100,6 +100,29 @@ export const en = {
     followUpDate: 'Follow-up date',
     followUpHelp: 'YYYY-MM-DD, on or after the sample day.',
     clearDate: 'Clear the follow-up date',
+    save: 'Save update',
+    saved: '{{name}} saved',
+    savedChange:
+      'Lane: {{laneBefore}} → {{laneAfter}}. Queue position: {{positionBefore}} → {{positionAfter}}.',
+    dismiss: 'Dismiss',
+    problem: {
+      VERSION_CONFLICT:
+        'This prospect changed. Your draft is kept. The latest values are shown above, and saving again uses them.',
+      network: 'Not saved. The server did not answer. Your draft is kept.',
+      NO_CHANGE: 'Nothing has changed, so nothing was saved.',
+      other: 'The update was refused ({{problem}}). Your draft is kept.',
+    },
+    error: {
+      INCOMPLETE_ACTION: {
+        text: 'Say what happens next.',
+        owner: 'Choose an owner.',
+        followUpDate: 'Choose a follow-up date.',
+      },
+      INVALID_ACTION: 'Use at least 10 characters.',
+      INVALID_DATE: 'Use a real date on or after the sample day.',
+      REASON_REQUIRED: 'Give a reason of at least 10 characters.',
+      INVALID_FACT: 'A confirmed fact needs every field in this group, and a source note.',
+    },
   },
   history: {
     title: 'History',
