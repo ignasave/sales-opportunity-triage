@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import type { Reason } from '../contracts/types/evaluation';
 import type { Facts } from '../contracts/types/fact';
 import type { Prospect } from '../contracts/types/prospect';
+import { PRESSING_WINDOW_DAYS } from '../domain/constants';
 import { evaluateAll } from '../domain/evaluate';
 import { seedProspects } from '../server/seed-data';
+import { en } from './locales/en';
 import { factStatusText, formatUsd, questionText, reasonText, windowText } from './present';
 
 const FALLBACK = /^Reason not described/;
@@ -20,14 +22,9 @@ const copies = (count: number) =>
   }));
 
 describe('reasonText', () => {
-  it.each([
-    ['the seed', seedProspects],
-    ['no prospects', copies(0)],
-    ['1 prospect', copies(1)],
-    ['7 prospects', copies(7)],
-    ['100 prospects', copies(100)],
-  ])('has a translation for every reason on %s', (_label, prospects) => {
-    for (const reason of reasonsOf(prospects)) {
+  // Six copies are the seed itself, under other ids.
+  it.each([0, 1, 6, 7, 100])('has a translation for every reason on %d prospects', (count) => {
+    for (const reason of reasonsOf(copies(count))) {
       const text = reasonText(reason);
       expect(text, reason.code).not.toMatch(FALLBACK);
       expect(text, reason.code).not.toContain(reason.code);
@@ -51,6 +48,11 @@ describe('reasonText', () => {
   });
 });
 
+it('states the same boundary as the rules', () => {
+  expect(en.group.advance_pressing).toContain(`within ${PRESSING_WINDOW_DAYS} days`);
+  expect(en.how.boundary).toContain(`day ${PRESSING_WINDOW_DAYS} is still pressing`);
+});
+
 describe('questionText', () => {
   it('names each question, and says so when there is none', () => {
     expect(questionText('who_and_when')).toBe('Who signs, by when?');
@@ -60,13 +62,10 @@ describe('questionText', () => {
 });
 
 describe('factStatusText and windowText', () => {
-  const asked: Facts['decision_window'] = {
+  const asked = {
+    ...cedar.facts.decision_window,
     status: 'known_missing',
-    value: null,
-    sourceNote: null,
-    recordedBy: null,
-    recordedAt: null,
-  };
+  } as Facts['decision_window'];
 
   it('reads an unknown window as its status, never as a date', () => {
     expect(windowText(cedar.facts.decision_window)).toBe('Not asked');

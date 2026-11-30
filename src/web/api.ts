@@ -33,5 +33,8 @@ async function call<T>(path: string, method = 'GET', body?: unknown): Promise<T>
 
 export const getWorkspace = () => call<WorkspaceView>('/api/workspace');
 
+/** Every page reads the workspace through this one query, so they share its cache. */
+export const workspaceQuery = { queryKey: ['workspace'], queryFn: getWorkspace };
+
 export const resetWorkspace = (sampleDay: string) =>
   call<WorkspaceView>('/api/reset', 'POST', { sampleDay });

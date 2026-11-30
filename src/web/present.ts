@@ -26,10 +26,5 @@ export const factStatusText = (fact: Fact<unknown> | null | undefined): string =
 export const windowText = (fact: Facts['decision_window'] | null | undefined): string =>
   fact?.status === 'known' ? fact.value.asStated : factStatusText(fact);
 
-const usd = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD',
-  maximumFractionDigits: 0,
-});
-
-export const formatUsd = (amount: number): string => usd.format(amount);
+export const formatUsd = (amount: number): string =>
+  amount.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });

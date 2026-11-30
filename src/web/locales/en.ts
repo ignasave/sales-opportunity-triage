@@ -9,13 +9,55 @@ export const en = {
     loadFailed: 'The prospects could not be loaded.',
     tryAgain: 'Try again',
     reset: 'Reset',
+    close: 'Close',
   },
   queue: {
+    title: 'Queue',
+    empty: 'There are no prospects yet.',
+    search: 'Search by name',
+    lane: 'Lane',
+    fit: 'Fit',
+    all: 'All',
+    noMatches: 'No prospects match: {{filters}}.',
+    clearFilters: 'Clear filters',
+    why: 'Why',
+    whyNot: 'Why not',
+    column: {
+      name: 'Prospect',
+      value: 'Potential annual contract value (USD)',
+      fit: 'Fit',
+      window: 'Decision window',
+      buyerBudget: 'Buyer and budget',
+      lane: 'Lane',
+      question: 'Question to answer',
+      position: 'Queue position',
+      why: 'Reasons',
+    },
     filterBy: {
       search: 'name contains "{{search}}"',
       lane: 'lane is $t(lane.{{lane}})',
       fit: 'fit is $t(fit.{{fit}})',
     },
+  },
+  how: {
+    title: 'How this works',
+    intro:
+      'Fixed rules place each prospect in a lane and order the queue. Nothing here is a prediction. The three slots for today fill from the top of the queue.',
+    groupsTitle: 'The queue has four groups, in this order:',
+    groups: [
+      'Advance, stated decision within 30 days: the soonest decision first, then the higher potential annual contract value.',
+      'Qualify, with its open question named: strong or apparent fit before mixed, then the higher value.',
+      'Advance, stated decision later than 30 days: the soonest decision first, then the higher value.',
+      'Hold, for a poor fit or an unsupported request: never suggested.',
+    ],
+    boundary:
+      'The 30-day boundary: a decision stated for day 30 is still pressing, and day 31 is later.',
+    value:
+      'When value counts: only inside a group, after the decision date (Advance) or the fit (Qualify). A larger value never moves a prospect into another group.',
+    unknowns:
+      'Unknown buyers and dates: an unknown is never given a value and never causes Hold. Advance needs a strong fit, a stated decision date, and the buyer or the budget confirmed. Without a stated date a prospect stays on Qualify and is never treated as urgent or late. "Asked, not confirmed" does not count as confirmed.',
+    challenge:
+      'To challenge a result, open the prospect and revise its facts or its fit. The rules then run again.',
   },
   value: { label: 'Potential annual contract value (USD)' },
   lane: { advance: 'Advance', qualify: 'Qualify', hold: 'Hold' },
@@ -25,12 +67,7 @@ export const en = {
     known_missing: 'Asked, not confirmed',
     not_asked: 'Not asked',
   },
-  fact: {
-    decision_maker: 'Buyer',
-    budget: 'Budget',
-    decision_window: 'Decision window',
-    special_request: 'Special request',
-  },
+  fact: { decision_maker: 'Buyer', budget: 'Budget' },
   question: {
     none: 'No open question',
     request_unclear: 'Can we support it?',
