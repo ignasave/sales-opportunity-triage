@@ -6,7 +6,15 @@ import { PRESSING_WINDOW_DAYS } from '../domain/constants';
 import { evaluateAll } from '../domain/evaluate';
 import { seedProspects } from '../server/seed-data';
 import { en } from './locales/en';
-import { factStatusText, formatUsd, questionText, reasonText, windowText } from './present';
+import {
+  actionText,
+  factText,
+  factStatusText,
+  formatUsd,
+  questionText,
+  reasonText,
+  windowText,
+} from './present';
 
 const FALLBACK = /^Reason not described/;
 const cedar = seedProspects[2] as Prospect;
@@ -80,6 +88,30 @@ describe('factStatusText and windowText', () => {
     );
     expect(factStatusText((seedProspects[1] as Prospect).facts.decision_maker)).toBe('Confirmed');
     expect(factStatusText(null)).toBe('Not asked');
+  });
+});
+
+describe('factText and actionText', () => {
+  it('gives a value only for a known fact', () => {
+    const [alder, birch] = seedProspects as [Prospect, Prospect];
+    expect(factText(birch.facts.decision_maker)).toBe('Confirmed: Buyer confirmed');
+    expect(factText(alder.facts.special_request)).toBe(
+      'Confirmed: "regulated workflow" (not supported)',
+    );
+    const soon = { ...birch.facts.decision_window, value: { days: 1, asStated: 'soon' } };
+    expect(factText(soon as Facts['decision_window'])).toBe(
+      'Confirmed: "soon" (1 day from the sample day)',
+    );
+    expect(factText(cedar.facts.budget)).toBe('Not asked');
+    expect(factText(undefined)).toBe('Not asked');
+  });
+
+  it('puts an action in words, and says so when there is none', () => {
+    const action = { text: 'Call Ana about terms.', owner: 'rep_1', followUpDate: '2026-12-03' };
+    expect(
+      actionText({ ...action, savedForLane: 'qualify', savedForQuestion: null } as never),
+    ).toBe('Call Ana about terms. Owner: Rep 1. Follow-up: 2026-12-03.');
+    expect(actionText(null)).toBe('No next action has been recorded yet.');
   });
 });
 

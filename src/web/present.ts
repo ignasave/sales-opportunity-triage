@@ -1,5 +1,6 @@
 import type { Reason } from '../contracts/types/evaluation';
 import type { Fact, Facts } from '../contracts/types/fact';
+import type { NextAction } from '../contracts/types/prospect';
 import i18n from './i18n';
 
 /** The text for a key, or `fallback` when the translation file has no sentence for it. */
@@ -25,6 +26,22 @@ export const factStatusText = (fact: Fact<unknown> | null | undefined): string =
 /** The words as stated when the window is known. Never a date or a number when it is not. */
 export const windowText = (fact: Facts['decision_window'] | null | undefined): string =>
   fact?.status === 'known' ? fact.value.asStated : factStatusText(fact);
+
+/** A fact's status and, only when it is known, its value in words. */
+export const factText = (fact: Facts[keyof Facts] | null | undefined): string => {
+  if (fact?.status !== 'known') return factStatusText(fact);
+  const { value } = fact;
+  const words =
+    typeof value === 'string'
+      ? value
+      : 'days' in value
+        ? i18n.t('factValue.window', { asStated: value.asStated, count: value.days })
+        : i18n.t('factValue.request', { ...value });
+  return `${factStatusText(fact)}: ${words}`;
+};
+
+export const actionText = (action: NextAction | null | undefined): string =>
+  action ? i18n.t('prospect.actionText', { ...action }) : i18n.t('prospect.noAction');
 
 export const formatUsd = (amount: number): string =>
   amount.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });

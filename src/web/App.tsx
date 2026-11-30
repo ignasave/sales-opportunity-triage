@@ -4,6 +4,7 @@ import { format, parseISO } from 'date-fns';
 import { useTranslation } from 'react-i18next';
 import { Route, Routes } from 'react-router-dom';
 import { ApiError, resetWorkspace, workspaceQuery } from './api';
+import { ProspectPage } from './prospect/ProspectPage';
 import { QueuePage } from './queue/QueuePage';
 
 /** The layout: the sample day and Reset above every page, and the loading and failed states. */
@@ -53,6 +54,7 @@ export function App() {
           </Group>
           <Routes>
             <Route path="/" element={<QueuePage />} />
+            <Route path="/prospects/:id" element={<ProspectPage />} />
           </Routes>
         </>
       )}
