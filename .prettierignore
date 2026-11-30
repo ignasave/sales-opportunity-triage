@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+dist
+coverage
+migrations
+.handoffs
+test-results
+playwright-report
+quantum.json

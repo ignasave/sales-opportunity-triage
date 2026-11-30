@@ -57,3 +57,4 @@ A running log, kept from the first design conversation. **Brief** means the chal
 | D42 | Decision | Test coverage is reported, not enforced. | Keeps the project small (D28). The owner's earlier work enforced 80%. | Proposed in the plan |
 | D43 | Decision | Browser tests run one at a time and reset the data before each test. Database tests use a separate `triage_test` database. | All browser tests share one database. | Accepted in plan review |
 | D44 | Decision | Until release, Vercel deploys the working branch as production. The repository can stay private until then. | A preview deployment may sit behind Vercel's own login, which would hide whether the app's login works. Untested. | Proposed in the plan |
+| D45 | Decision | TypeScript is pinned to 6.x and `@types/node` to 24.x. | `typescript-eslint` 8 declares no support for TypeScript 7, and the types should match the pinned Node 24. | Accepted during build |

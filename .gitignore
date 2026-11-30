@@ -5,3 +5,12 @@
 quantum.json.tmp
 quantum.json
 .quantum-reground.md
+node_modules
+dist
+coverage
+.env
+.env.*
+!.env.example
+test-results
+playwright-report
+.vercel
