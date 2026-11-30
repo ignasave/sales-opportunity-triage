@@ -26,7 +26,9 @@ test('suggests Birch, Delta and Cedar, and keeps the confirmed plan after a relo
   await page.reload();
   await expect(names(page)).toHaveText(['Birch', 'Delta', 'Cedar']);
   await expect(slots(page).nth(0)).toContainText('Confirmed');
-  await expect(slots(page).nth(2)).toContainText('First in its group (Qualify).');
+  await expect(slots(page).nth(2)).toContainText(
+    'First in Qualify, ahead of Fern: higher potential annual contract value.',
+  );
   await expect(plan(page).getByRole('button', { name: 'Confirm choices' })).toHaveCount(0);
 });
 
@@ -88,6 +90,10 @@ test('marks an action written for an earlier question, and Keep makes the slot r
   await page.goto('/');
   await expect(plan(page).getByRole('heading')).toHaveText("Today's plan · 1 of 3 ready");
   await expect(slots(page).nth(2)).toContainText('Suggested · Ready');
+  await expect(slots(page).nth(2)).toContainText('Question to answer: Who signs, by when?');
+  await expect(slots(page).nth(2)).toContainText(
+    `Ask who signs the order · Owner: Rep 1 · Follow-up: ${today()}`,
+  );
 
   // Cedar stays on Qualify, but its question changes from "Who signs, by when?".
   const fact = (value: unknown) => ({ status: 'known', value, sourceNote: 'Call on Monday' });
@@ -125,4 +131,16 @@ test('Reset asks for confirmation, and cancelling changes nothing', async ({ pag
   await dialog.getByRole('button', { name: 'Reset the data' }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'new sample day' })).toBeVisible();
   await expect(names(page)).toHaveText(['Birch', 'Delta', 'Cedar']);
+});
+
+test('Reset from a prospect returns to the queue, so no old value stays in the form', async ({
+  page,
+}) => {
+  await page.goto('/prospects/cedar');
+  await page.getByLabel('What happens next').fill('Ask who signs the order');
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+  await page.getByRole('button', { name: 'Reset the data' }).click();
+  await expect(page.getByRole('heading', { name: 'Queue' })).toBeVisible();
+  await page.getByRole('table').getByRole('link', { name: 'Cedar' }).click();
+  await expect(page.getByLabel('What happens next')).toHaveValue('');
 });

@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom';
 import type { NextAction } from '../../contracts/types/prospect';
 import type { ProspectView, WorkspaceView } from '../../contracts/types/workspace';
 import { ApiError, confirmPlan, saveUpdate, workspaceQuery } from '../api';
-import { reasonText } from '../present';
+import { actionText, questionText, reasonText } from '../present';
 import { useRole } from '../RoleSwitch';
 import { actionState, planView } from './readiness';
 
@@ -114,6 +114,12 @@ export function PlanPanel({ workspace }: { workspace: WorkspaceView }) {
                 {t(`plan.status.${slot.status}`)} ·{' '}
                 {t(slot.ready ? 'plan.ready' : 'plan.needsAction')}
               </Text>
+              {slot.prospect.evaluation?.question && (
+                <Text size="sm">
+                  {t('queue.column.question')}: {questionText(slot.prospect.evaluation.question)}
+                </Text>
+              )}
+              <Text size="sm">{actionText(slot.prospect.nextAction)}</Text>
               {workspace.plan &&
                 slot.reasons.map((item) => (
                   <Text key={item.code} size="sm">

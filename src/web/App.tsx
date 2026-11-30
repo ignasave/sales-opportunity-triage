@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { format, parseISO } from 'date-fns';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Route, Routes } from 'react-router-dom';
+import { Route, Routes, useNavigate } from 'react-router-dom';
 import { RoleSwitch } from './RoleSwitch';
 import { ApiError, resetWorkspace, workspaceQuery } from './api';
 import { ProspectPage } from './prospect/ProspectPage';
@@ -16,6 +16,7 @@ const dayText = (day: string) => format(parseISO(day), 'EEE MMM d');
 export function App() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const workspace = useQuery(workspaceQuery);
   const [confirming, setConfirming] = useState(false);
   const reset = useMutation({
@@ -24,6 +25,8 @@ export function App() {
     onSuccess: (view) => {
       queryClient.setQueryData(workspaceQuery.queryKey, view);
       setConfirming(false);
+      // Leaving the prospect page drops a form that still holds the old values.
+      navigate('/');
       notifications.show({ message: t('app.resetDone', { day: dayText(view.sampleDay) }) });
     },
   });
