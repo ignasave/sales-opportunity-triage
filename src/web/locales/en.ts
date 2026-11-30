@@ -81,6 +81,41 @@ export const en = {
   support: { supported: 'supported', unsupported: 'not supported', unclear: 'support unclear' },
   owner: { manager: 'Manager', rep_1: 'Rep 1', rep_2: 'Rep 2' },
   role: { manager: 'Manager', rep: 'Rep' },
+  plan: {
+    title: "Today's plan",
+    heading: "Today's plan · {{ready}} of {{slots}} ready",
+    suggestedHelp:
+      'Suggested by the rules from the top of the queue. Confirm the choices to record them, or replace one. A slot is ready once its prospect has a next action saved for its current lane and question.',
+    confirmedHelp:
+      'Confirmed by a person, with the reasons as they stood. It does not change when facts change.',
+    confirm: 'Confirm choices',
+    status: { suggested: 'Suggested', confirmed: 'Confirmed' },
+    ready: 'Ready',
+    needsAction: 'Needs action',
+    nowLane: 'now $t(lane.{{lane}})',
+    managerReason: "Manager's reason: {{reason}}",
+    differs:
+      'The suggestion now differs: {{names}}. The confirmed plan stays as it is. Replace a slot to change it.',
+    fewerCandidates_one:
+      'Empty: only {{count}} prospect is not on Hold, and Hold is never suggested.',
+    fewerCandidates_other:
+      'Empty: only {{count}} prospects are not on Hold, and Hold is never suggested.',
+    replace: 'Replace',
+    replaceTitle: 'Replace {{name}}',
+    replaceHelp: "This confirms today's plan with the replacement.",
+    replaceWith: 'Replace with',
+    reason: 'Reason',
+    reasonHelp: 'Needed when the replacement is outside the suggestion.',
+    replaceConfirm: 'Replace and confirm',
+    problem: {
+      VERSION_CONFLICT:
+        'Facts changed since this page loaded, so nothing was confirmed. The latest suggestion is shown. Review it and confirm again.',
+      REASON_REQUIRED:
+        'Give a reason of at least 10 characters for each prospect outside the suggestion.',
+      network: 'Not confirmed. The server did not answer.',
+      other: 'The plan was refused ({{problem}}). Choose a prospect and try again.',
+    },
+  },
   roleSwitch: { label: 'Acting as', simulated: 'simulated, no permissions' },
   update: {
     title: 'Record update',

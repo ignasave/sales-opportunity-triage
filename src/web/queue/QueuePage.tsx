@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { workspaceQuery } from '../api';
+import { PlanPanel } from '../plan/PlanPanel';
 import { HowThisWorks } from './HowThisWorks';
 import { QueueFilters } from './QueueFilters';
 import { QueueTable } from './QueueTable';
@@ -20,6 +21,7 @@ export function QueuePage() {
 
   return (
     <Stack component="main">
+      <PlanPanel workspace={data} />
       <Group justify="space-between" align="flex-end">
         <Title order={2}>{t('queue.title')}</Title>
         <HowThisWorks />

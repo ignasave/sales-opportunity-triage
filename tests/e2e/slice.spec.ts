@@ -5,7 +5,7 @@ const names = ['Alder', 'Birch', 'Cedar', 'Delta', 'Elm', 'Fern'];
 test('lists the seeded prospects after login', async ({ page }) => {
   await page.goto('/');
   for (const name of names) {
-    await expect(page.getByRole('link', { name })).toBeVisible();
+    await expect(page.getByRole('table').getByRole('link', { name })).toBeVisible();
   }
   await expect(page.getByRole('table').getByRole('link')).toHaveCount(names.length);
   await expect(page.getByText(/Sample day/)).toBeVisible();

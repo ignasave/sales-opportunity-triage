@@ -29,7 +29,7 @@ test('opens Cedar by its address with facts, judgment and rule output apart', as
 
 test('lists unknown facts first, with source notes and "also ask" on Birch', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Birch' }).click();
+  await page.getByRole('table').getByRole('link', { name: 'Birch' }).click();
   await expect(page).toHaveURL(/\/prospects\/birch$/);
   await expect(facts(page)).toHaveText(['Budget', 'Special request', 'Buyer', 'Decision window']);
   const window = page.getByRole('row').filter({ hasText: 'Decision window' });

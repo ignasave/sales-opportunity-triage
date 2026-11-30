@@ -1,4 +1,4 @@
-import type { UpdateInput } from '../contracts/schemas';
+import type { PlanInput, UpdateInput } from '../contracts/schemas';
 import type { Lane } from '../contracts/types/evaluation';
 import type { WorkspaceView } from '../contracts/types/workspace';
 
@@ -48,3 +48,6 @@ export const saveUpdate = (id: string, input: UpdateInput) =>
     'POST',
     input,
   );
+
+/** Records the manager's choice. A revision older than the stored one is refused with a 409. */
+export const confirmPlan = (input: PlanInput) => call<unknown>('/api/plan', 'PUT', input);
