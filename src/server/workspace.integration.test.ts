@@ -83,6 +83,41 @@ describe('GET /api/workspace', () => {
     expect(view.suggestion).toEqual([]); // the template is Alder, on Hold
   });
 
+  it('returns the history newest first, and none after a reset', async () => {
+    await seedDatabase(db, seedProspects, '2026-11-30');
+    const post = (method: 'POST' | 'PUT', url: string, payload: object) =>
+      app.inject({ method, url, payload, headers: basicAuth() });
+    const fact = { status: 'known', value: 'Ana signs', sourceNote: 'Call' };
+    const update = { version: 1, role: 'rep', facts: { decision_maker: fact } };
+    expect((await post('POST', '/api/prospects/cedar/updates', update)).statusCode).toBe(200);
+    const slots = ['birch', 'delta', 'cedar'].map((prospectId) => ({ prospectId }));
+    const plan = { revision: 2, role: 'manager', slots };
+    expect((await post('PUT', '/api/plan', plan)).statusCode).toBe(200);
+
+    const { history } = await readWorkspace();
+    expect(history.map((entry) => [entry.kind, entry.role, entry.prospectId])).toEqual([
+      ['plan', 'manager', null],
+      ['update', 'rep', 'cedar'],
+    ]);
+    expect(history[0]).toMatchObject({
+      before: { plan: null },
+      after: { plan: { slots: [{}, {}, {}] } },
+    });
+    expect(history[1]).toMatchObject({
+      before: { facts: { decision_maker: { status: 'not_asked' } }, lane: 'qualify', position: 3 },
+      after: { facts: { decision_maker: { value: 'Ana signs' } }, question: 'window_missing' },
+    });
+    for (const entry of history) {
+      expect(entry.id).toEqual(expect.any(String));
+      expect(entry.summary).not.toBe('');
+      expect(Number.isNaN(Date.parse(entry.at))).toBe(false);
+    }
+
+    const reset = { sampleDay: '2026-12-01' };
+    expect((await post('POST', '/api/reset', reset)).statusCode).toBe(200);
+    expect((await readWorkspace()).history).toEqual([]);
+  });
+
   it('answers 503 NOT_SEEDED before the database is seeded', async () => {
     const response = await app.inject({ url: '/api/workspace', headers: basicAuth() });
     expect(response.statusCode).toBe(503);

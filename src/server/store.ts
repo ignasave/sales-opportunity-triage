@@ -1,4 +1,4 @@
-import { eq, max, sql } from 'drizzle-orm';
+import { desc, eq, max, sql } from 'drizzle-orm';
 import type { PlanInput, UpdateInput } from '../contracts/schemas';
 import type { Evaluation } from '../contracts/types/evaluation';
 import type { Prospect } from '../contracts/types/prospect';
@@ -32,6 +32,7 @@ export function createStore(db: Db, seed: Prospect[] = seedProspects) {
     // Lane, reasons and order are computed on every read and never stored (FR-5).
     const stored = await db.select().from(prospects);
     const { evaluations, suggestion } = evaluateAll(stored);
+    const log = await db.select().from(changes).orderBy(desc(changes.createdAt));
     const position = (id: string) => evaluations[id]?.position ?? 0;
     return {
       sampleDay: row.sampleDay,
@@ -41,7 +42,7 @@ export function createStore(db: Db, seed: Prospect[] = seedProspects) {
         .sort((a, b) => position(a.id) - position(b.id)),
       suggestion,
       plan: row.plan,
-      history: [],
+      history: log.map(({ createdAt, ...entry }) => ({ ...entry, at: createdAt.toISOString() })),
     };
   }
 
