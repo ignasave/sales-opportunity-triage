@@ -17,7 +17,8 @@ test('Reset raises the revision, and it is still shown after a reload', async ({
   const before = Number(await revision.textContent());
   expect(before).toBeGreaterThan(0);
 
-  await page.getByRole('button', { name: 'Reset' }).click();
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+  await page.getByRole('button', { name: 'Reset the data' }).click();
   await expect(revision).toHaveText(String(before + 1));
 
   await page.reload();

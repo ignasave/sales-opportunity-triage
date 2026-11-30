@@ -1,5 +1,5 @@
 import type { APIRequestContext, Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { expect, test, today } from './fixtures';
 
 const plan = (page: Page) => page.getByRole('region', { name: "Today's plan" });
 const slots = (page: Page) => plan(page).getByRole('listitem');
@@ -77,4 +77,52 @@ test('refuses to confirm a suggestion that changed, and shows the new one', asyn
   await expect(slots(page).nth(2)).toContainText('Suggested');
   await plan(page).getByRole('button', { name: 'Confirm choices' }).click();
   await expect(slots(page).nth(2)).toContainText('Confirmed');
+});
+
+test('marks an action written for an earlier question, and Keep makes the slot ready', async ({
+  page,
+  request,
+}) => {
+  const action = { text: 'Ask who signs the order', owner: 'rep_1', followUpDate: today() };
+  await updateCedar(request, { action });
+  await page.goto('/');
+  await expect(plan(page).getByRole('heading')).toHaveText("Today's plan · 1 of 3 ready");
+  await expect(slots(page).nth(2)).toContainText('Suggested · Ready');
+
+  // Cedar stays on Qualify, but its question changes from "Who signs, by when?".
+  const fact = (value: unknown) => ({ status: 'known', value, sourceNote: 'Call on Monday' });
+  const window = fact({ days: 21, asStated: 'in three weeks' });
+  await updateCedar(request, {
+    facts: { decision_maker: fact('Ana signs'), decision_window: window },
+  });
+  await page.goto('/prospects/cedar');
+  const nextAction = page.getByRole('region', { name: 'Next action' });
+  await expect(nextAction).toContainText('Written for an earlier question');
+  await page.goto('/');
+  await expect(plan(page).getByRole('heading')).toHaveText("Today's plan · 0 of 3 ready");
+  await expect(slots(page).nth(2)).toContainText('Lane: Qualify');
+  await expect(slots(page).nth(2)).toContainText('Suggested · Needs action');
+  await expect(slots(page).nth(2)).toContainText('Written for an earlier question');
+
+  await slots(page).nth(2).getByRole('button', { name: 'Keep: Cedar' }).click();
+  await expect(slots(page).nth(2)).toContainText('Suggested · Ready');
+  await expect(plan(page).getByRole('heading')).toHaveText("Today's plan · 1 of 3 ready");
+  await expect(plan(page).getByText('Written for an earlier question')).toHaveCount(0);
+});
+
+test('Reset asks for confirmation, and cancelling changes nothing', async ({ page, request }) => {
+  await updateCedar(request, poorFit);
+  await page.goto('/');
+  const revision = await page.getByTestId('revision').textContent();
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Reset the data?' });
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByTestId('revision')).toHaveText(String(revision));
+  await expect(names(page)).toHaveText(['Birch', 'Delta', 'Fern']);
+
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Reset the data' }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'new sample day' })).toBeVisible();
+  await expect(names(page)).toHaveText(['Birch', 'Delta', 'Cedar']);
 });

@@ -4,11 +4,41 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import type { WorkspaceView } from '../../contracts/types/workspace';
-import { ApiError, confirmPlan, workspaceQuery } from '../api';
+import type { NextAction } from '../../contracts/types/prospect';
+import type { ProspectView, WorkspaceView } from '../../contracts/types/workspace';
+import { ApiError, confirmPlan, saveUpdate, workspaceQuery } from '../api';
 import { reasonText } from '../present';
 import { useRole } from '../RoleSwitch';
-import { planView } from './readiness';
+import { actionState, planView } from './readiness';
+
+/** Says when an action was written for an earlier lane or question, and offers to keep it. */
+export function KeepAction({ prospect }: { prospect: ProspectView }) {
+  const { t } = useTranslation();
+  const role = useRole();
+  const queryClient = useQueryClient();
+  const { id, version, name, nextAction } = prospect;
+  const keep = useMutation({
+    // Sending the same action again saves it for the current lane and question (D41).
+    mutationFn: ({ text, owner, followUpDate }: NextAction) =>
+      saveUpdate(id, { version, role, action: { text, owner, followUpDate } }),
+    onSettled: () => queryClient.invalidateQueries(workspaceQuery),
+  });
+  if (!nextAction || actionState(prospect) !== 'earlier') return null;
+  return (
+    <Group gap="xs" mt="xs">
+      <Text size="sm">{t(keep.isError ? 'plan.keepFailed' : 'plan.earlier')}</Text>
+      <Button
+        variant="default"
+        size="xs"
+        loading={keep.isPending}
+        aria-label={`${t('plan.keep')}: ${name}`}
+        onClick={() => keep.mutate(nextAction)}
+      >
+        {t('plan.keep')}
+      </Button>
+    </Group>
+  );
+}
 
 /** Today's slots: the rules suggest, and a person confirms or replaces with a reason (D1). */
 export function PlanPanel({ workspace }: { workspace: WorkspaceView }) {
@@ -90,6 +120,7 @@ export function PlanPanel({ workspace }: { workspace: WorkspaceView }) {
                     {reasonText(item)}
                   </Text>
                 ))}
+              <KeepAction prospect={slot.prospect} />
               {slot.overrideReason && (
                 <Text size="sm">{t('plan.managerReason', { reason: slot.overrideReason })}</Text>
               )}

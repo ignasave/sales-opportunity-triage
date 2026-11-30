@@ -10,6 +10,12 @@ export const en = {
     tryAgain: 'Try again',
     reset: 'Reset',
     close: 'Close',
+    resetTitle: 'Reset the data?',
+    resetHelp:
+      'This replaces every prospect, the plan and the history with the sample data, for everyone using this login, and starts a new sample day today.',
+    resetConfirm: 'Reset the data',
+    cancel: 'Cancel',
+    resetDone: 'The sample data is restored. The new sample day is {{day}}.',
   },
   queue: {
     title: 'Queue',
@@ -57,7 +63,7 @@ export const en = {
     unknowns:
       'Unknown buyers and dates: an unknown is never given a value and never causes Hold. Advance needs a strong fit, a stated decision date, and the buyer or the budget confirmed. Without a stated date a prospect stays on Qualify and is never treated as urgent or late. "Asked, not confirmed" does not count as confirmed.',
     challenge:
-      'To challenge a result, open the prospect and revise its facts or its fit. The rules then run again.',
+      "To challenge a result, open the prospect and revise its facts or its fit, and the rules run again. Or replace a slot in today's plan with a reason.",
   },
   value: { label: 'Potential annual contract value (USD)' },
   lane: { advance: 'Advance', qualify: 'Qualify', hold: 'Hold' },
@@ -100,6 +106,10 @@ export const en = {
       'Empty: only {{count}} prospect is not on Hold, and Hold is never suggested.',
     fewerCandidates_other:
       'Empty: only {{count}} prospects are not on Hold, and Hold is never suggested.',
+    earlier:
+      'Written for an earlier question. It does not count as ready until it is kept or replaced.',
+    keep: 'Keep',
+    keepFailed: 'Not kept. Reload the page and try again.',
     replace: 'Replace',
     replaceTitle: 'Replace {{name}}',
     replaceHelp: "This confirms today's plan with the replacement.",

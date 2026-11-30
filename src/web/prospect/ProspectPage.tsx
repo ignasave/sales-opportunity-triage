@@ -5,6 +5,7 @@ import { Link, useParams } from 'react-router-dom';
 import type { Reason } from '../../contracts/types/evaluation';
 import type { FactKey } from '../../contracts/types/fact';
 import { workspaceQuery } from '../api';
+import { KeepAction } from '../plan/PlanPanel';
 import { en } from '../locales/en';
 import { History } from './History';
 import { UpdateForm } from './UpdateForm';
@@ -124,6 +125,7 @@ export function ProspectPage() {
       <Paper {...section('action')}>
         <Title order={3}>{t('prospect.action')}</Title>
         <Text>{actionText(prospect.nextAction)}</Text>
+        <KeepAction prospect={prospect} />
       </Paper>
       <UpdateForm key={prospect.id} prospect={prospect} sampleDay={data.sampleDay} />
       <History prospectId={prospect.id} />
