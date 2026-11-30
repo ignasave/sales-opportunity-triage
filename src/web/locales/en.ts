@@ -247,7 +247,15 @@ export const en = {
       fit_not_strong: 'Open: the fit is $t(fit.{{fit}}), not Strong.',
     },
     position: {
-      first: 'First in its group ($t(group.{{group}})).',
+      first: 'The only one in its group ($t(group.{{group}})).',
+      first_by_window:
+        'First in $t(group.{{group}}), ahead of {{ahead}}: its stated decision is sooner.',
+      first_by_fit:
+        'First in $t(group.{{group}}), ahead of {{ahead}}: strong or apparent fit comes before mixed.',
+      first_by_value:
+        'First in $t(group.{{group}}), ahead of {{ahead}}: higher potential annual contract value.',
+      first_by_name:
+        'First in $t(group.{{group}}), ahead of {{ahead}}: equal otherwise, so alphabetical.',
       by_window: 'Behind {{behind}} in $t(group.{{group}}): its stated decision is later.',
       by_fit:
         'Behind {{behind}} in $t(group.{{group}}): strong or apparent fit comes before mixed.',

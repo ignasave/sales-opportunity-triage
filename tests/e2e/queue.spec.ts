@@ -27,7 +27,9 @@ test('shows the six seeds in queue order, and Cedar without a date', async ({ pa
 test('opens Why and Why not with the reasons', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Why: Cedar' }).click();
-  await expect(page.getByText('First in its group (Qualify).')).toBeVisible();
+  await expect(
+    page.getByText('First in Qualify, ahead of Fern: higher potential annual contract value.'),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Why not: Fern' }).click();
   await expect(page.getByText(/Not suggested: only 3 opportunities/)).toBeVisible();
 });

@@ -40,7 +40,7 @@ describe('evaluateAll', () => {
         { code: 'qualify.window_unknown', params: { status: 'not_asked' } },
         { code: 'qualify.buyer_and_budget_unconfirmed', params: {} },
         { code: 'qualify.fit_not_strong', params: { fit: 'apparent' } },
-        { code: 'position.first', params: { group: 'qualify', rank: 1 } },
+        { code: 'position.first_by_value', params: { group: 'qualify', rank: 1, ahead: 'Fern' } },
       ],
       whyNot: null,
     });
@@ -126,5 +126,18 @@ describe('evaluateAll', () => {
     expect(positions.sort((a, b) => a - b)).toEqual(many.map((_, i) => i + 1));
     const candidates = many.filter((prospect) => prospect.fit !== 'poor').length;
     expect(suggestion).toHaveLength(Math.min(SLOT_COUNT, candidates));
+  });
+
+  it('says what put the first of a group ahead of the next one', () => {
+    const { evaluations } = evaluateAll(seedProspects);
+    expect(evaluations.birch?.reasons).toContainEqual({
+      code: 'position.first_by_window',
+      params: { group: 'advance_pressing', rank: 1, ahead: 'Delta' },
+    });
+    // Alder is the only one on Hold, so there is nothing to be ahead of.
+    expect(evaluations.alder?.reasons).toContainEqual({
+      code: 'position.first',
+      params: { group: 'hold', rank: 1 },
+    });
   });
 });

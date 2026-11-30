@@ -23,9 +23,17 @@ export function evaluateAll(prospects: Prospect[]): {
     const ahead = queue[index - 1]?.prospect.name ?? '';
     rank = decidedBy === 'first' ? 1 : rank + 1;
     const suggested = suggestion.includes(prospect.id);
+    const next = queue[index + 1];
+    const first: Reason =
+      next?.group === group
+        ? {
+            code: `position.first_by_${next.decidedBy}`,
+            params: { group, rank, ahead: next.prospect.name },
+          }
+        : { code: 'position.first', params: { group, rank } };
     const position: Reason =
       decidedBy === 'first'
-        ? { code: 'position.first', params: { group, rank } }
+        ? first
         : { code: `position.by_${decidedBy}`, params: { group, rank, behind: ahead } };
     const whyNot: Reason =
       group === 'hold'
