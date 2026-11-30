@@ -36,3 +36,10 @@ export default async function setup(): Promise<void> {
   await migrate(db, { migrationsFolder: 'migrations' });
   await closeDb(db);
 }
+
+/** Obvious test values. The real login exists only as hosting secrets. */
+export const testLogin = { demoUser: 'test-user', demoPassword: 'test-password' };
+
+export function basicAuth(user = testLogin.demoUser, password = testLogin.demoPassword) {
+  return { authorization: `Basic ${Buffer.from(`${user}:${password}`).toString('base64')}` };
+}
