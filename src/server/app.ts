@@ -3,6 +3,8 @@ import basicAuth from '@fastify/basic-auth';
 import Fastify from 'fastify';
 import type { Db } from './db/client';
 import { AppError, sendError } from './errors';
+import { registerWorkspaceRoute } from './routes/workspace';
+import { createStore } from './store';
 
 export interface AppOptions {
   db: Db;
@@ -16,7 +18,7 @@ function sameText(a: string, b: string): boolean {
   return timingSafeEqual(digest(a), digest(b));
 }
 
-export async function buildApp({ demoUser, demoPassword }: AppOptions) {
+export async function buildApp({ db, demoUser, demoPassword }: AppOptions) {
   const app = Fastify();
   app.setErrorHandler(sendError);
   app.setNotFoundHandler(() => {
@@ -32,6 +34,9 @@ export async function buildApp({ demoUser, demoPassword }: AppOptions) {
   });
   // Every route is under /api, and none answers before the login is checked.
   app.addHook('onRequest', app.basicAuth);
+
+  const store = createStore(db);
+  registerWorkspaceRoute(app, store);
 
   return app;
 }
