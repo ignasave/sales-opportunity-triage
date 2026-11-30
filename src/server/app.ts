@@ -4,6 +4,7 @@ import Fastify from 'fastify';
 import type { Db } from './db/client';
 import { AppError, sendError } from './errors';
 import { registerResetRoute } from './routes/reset';
+import { registerUpdatesRoute } from './routes/updates';
 import { registerWorkspaceRoute } from './routes/workspace';
 import { createStore } from './store';
 
@@ -39,6 +40,7 @@ export async function buildApp({ db, demoUser, demoPassword }: AppOptions) {
   const store = createStore(db);
   registerWorkspaceRoute(app, store);
   registerResetRoute(app, store);
+  registerUpdatesRoute(app, store);
 
   return app;
 }
