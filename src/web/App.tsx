@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { format, parseISO } from 'date-fns';
 import { useTranslation } from 'react-i18next';
 import { Route, Routes } from 'react-router-dom';
+import { RoleSwitch } from './RoleSwitch';
 import { ApiError, resetWorkspace, workspaceQuery } from './api';
 import { ProspectPage } from './prospect/ProspectPage';
 import { QueuePage } from './queue/QueuePage';
@@ -51,6 +52,7 @@ export function App() {
             <Button variant="default" loading={reset.isPending} onClick={() => reset.mutate()}>
               {t('app.reset')}
             </Button>
+            <RoleSwitch />
           </Group>
           <Routes>
             <Route path="/" element={<QueuePage />} />

@@ -88,3 +88,41 @@ test('lists the updates and plans with role, time and before and after', async (
   await page.goto('/prospects/birch');
   await expect(history.getByRole('listitem')).toHaveCount(1); // the plan only
 });
+
+test('offers one form with a visible label on every input', async ({ page }) => {
+  await page.goto('/prospects/cedar');
+  const form = page.getByRole('form', { name: 'Record update' });
+  const group = (name: string) => form.getByRole('group', { name });
+  for (const fact of ['Buyer', 'Budget', 'Decision window', 'Special request']) {
+    await expect(group(fact).getByLabel('Status')).toHaveValue('not_asked');
+    // A fact has no value field until it is confirmed.
+    await expect(group(fact).getByRole('textbox')).toHaveCount(0);
+    await group(fact).getByLabel('Status').selectOption('Confirmed');
+    await expect(group(fact).getByLabel('Source note')).toBeVisible();
+  }
+  await expect(group('Buyer').getByLabel('As stated')).toBeVisible();
+  await expect(group('Decision window').getByLabel('Days from the sample day')).toBeVisible();
+  await expect(group('Decision window').getByLabel('Words as stated')).toBeVisible();
+  await expect(group('Special request').getByLabel('What they asked for')).toBeVisible();
+  await expect(group('Special request').getByLabel('Can we support it?')).toBeVisible();
+
+  const fit = group('Fit (a judgment)');
+  await expect(fit.getByLabel('Fit', { exact: true })).toHaveValue('apparent');
+  await expect(fit.getByLabel('Reason for the new fit')).toHaveCount(0);
+  await fit.getByLabel('Fit', { exact: true }).selectOption('Strong');
+  await expect(fit.getByLabel('Reason for the new fit')).toBeVisible();
+
+  const action = group('Next action');
+  await expect(action.getByLabel('What happens next')).toHaveValue('');
+  await expect(action.getByLabel('Owner')).toHaveValue('');
+  await expect(action.getByLabel('Follow-up date')).toHaveValue('');
+});
+
+test('labels the Manager and Rep switch as a simulation', async ({ page }) => {
+  await page.goto('/');
+  const roles = page.getByRole('radiogroup', { name: 'Acting as' });
+  await expect(page.getByText('simulated, no permissions')).toBeVisible();
+  await expect(roles.getByRole('radio', { name: 'Manager' })).toBeChecked();
+  await roles.getByText('Rep', { exact: true }).click();
+  await expect(roles.getByRole('radio', { name: 'Rep' })).toBeChecked();
+});

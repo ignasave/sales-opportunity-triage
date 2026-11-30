@@ -7,6 +7,7 @@ import type { FactKey } from '../../contracts/types/fact';
 import { workspaceQuery } from '../api';
 import { en } from '../locales/en';
 import { History } from './History';
+import { UpdateForm } from './UpdateForm';
 import { actionText, factText, formatUsd, questionText, reasonText } from '../present';
 
 const FACT_KEYS = Object.keys(en.fact) as FactKey[];
@@ -124,6 +125,7 @@ export function ProspectPage() {
         <Title order={3}>{t('prospect.action')}</Title>
         <Text>{actionText(prospect.nextAction)}</Text>
       </Paper>
+      <UpdateForm key={prospect.id} prospect={prospect} sampleDay={data.sampleDay} />
       <History prospectId={prospect.id} />
     </Stack>
   );

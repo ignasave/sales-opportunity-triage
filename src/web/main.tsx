@@ -10,6 +10,7 @@ import { I18nextProvider } from 'react-i18next';
 import { BrowserRouter } from 'react-router-dom';
 import { App } from './App';
 import i18n from './i18n';
+import { RoleProvider } from './RoleSwitch';
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
@@ -22,7 +23,9 @@ createRoot(document.getElementById('root') as HTMLElement).render(
       <QueryClientProvider client={queryClient}>
         <I18nextProvider i18n={i18n}>
           <BrowserRouter>
-            <App />
+            <RoleProvider>
+              <App />
+            </RoleProvider>
           </BrowserRouter>
         </I18nextProvider>
       </QueryClientProvider>

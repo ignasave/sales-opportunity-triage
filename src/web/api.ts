@@ -1,3 +1,5 @@
+import type { UpdateInput } from '../contracts/schemas';
+import type { Lane } from '../contracts/types/evaluation';
 import type { WorkspaceView } from '../contracts/types/workspace';
 
 /** A response the server refused, with its stable code. A network failure is any other error. */
@@ -38,3 +40,11 @@ export const workspaceQuery = { queryKey: ['workspace'], queryFn: getWorkspace }
 
 export const resetWorkspace = (sampleDay: string) =>
   call<WorkspaceView>('/api/reset', 'POST', { sampleDay });
+
+/** Saves one update. The answer holds the lane and queue position before and after it. */
+export const saveUpdate = (id: string, input: UpdateInput) =>
+  call<Record<'before' | 'after', { lane: Lane | null; position: number | null }>>(
+    `/api/prospects/${id}/updates`,
+    'POST',
+    input,
+  );
