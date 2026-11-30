@@ -119,3 +119,12 @@ export const updateInputSchema = z.strictObject({
 });
 
 export type UpdateInput = z.infer<typeof updateInputSchema>;
+
+/** The manager's choice: up to three prospects, with a reason for each one not suggested. */
+export const planInputSchema = z.strictObject({
+  revision: z.number().int().min(1),
+  role: roleSchema,
+  slots: z.array(z.strictObject({ prospectId: filledText, reason: z.string().nullish() })).max(3),
+});
+
+export type PlanInput = z.infer<typeof planInputSchema>;

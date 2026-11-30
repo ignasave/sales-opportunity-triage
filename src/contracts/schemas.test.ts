@@ -4,6 +4,7 @@ import {
   fitSchema,
   nextActionSchema,
   ownerSchema,
+  planInputSchema,
   prospectSchema,
   updateInputSchema,
 } from './schemas';
@@ -229,5 +230,39 @@ describe('updateInputSchema', () => {
     ['an empty object', {}],
   ])('refuses %s', (_name, input) => {
     expect(accepts(updateInputSchema, input)).toBe(false);
+  });
+});
+
+describe('planInputSchema', () => {
+  const base = { revision: 1, role: 'manager' };
+  const slots = (count: number) =>
+    Array.from({ length: count }, (_, i) => ({ prospectId: `p${i}` }));
+
+  it.each([0, 1, 2, 3])('accepts %d slots', (count) => {
+    expect(accepts(planInputSchema, { ...base, slots: slots(count) })).toBe(true);
+  });
+
+  it('accepts a slot with a reason', () => {
+    const input = {
+      ...base,
+      slots: [{ prospectId: 'fern', reason: 'Their budget call is today' }],
+    };
+    expect(accepts(planInputSchema, input)).toBe(true);
+  });
+
+  it.each([
+    ['four slots', { ...base, slots: slots(4) }],
+    ['seven slots', { ...base, slots: slots(7) }],
+    ['a slot without a prospect', { ...base, slots: [{}] }],
+    ['a slot with an empty prospect', { ...base, slots: [{ prospectId: '' }] }],
+    ['an unknown key in a slot', { ...base, slots: [{ prospectId: 'cedar', lane: 'advance' }] }],
+    ['missing slots', base],
+    ['an unknown role', { ...base, role: 'admin', slots: [] }],
+    ['a missing revision', { role: 'manager', slots: [] }],
+    ['a revision of zero', { ...base, revision: 0, slots: [] }],
+    ['an unknown top-level key', { ...base, slots: [], confirmedAt: 'now' }],
+    ['null', null],
+  ])('refuses %s', (_name, input) => {
+    expect(accepts(planInputSchema, input)).toBe(false);
   });
 });
