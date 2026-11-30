@@ -3,6 +3,7 @@ import basicAuth from '@fastify/basic-auth';
 import Fastify from 'fastify';
 import type { Db } from './db/client';
 import { AppError, sendError } from './errors';
+import { registerResetRoute } from './routes/reset';
 import { registerWorkspaceRoute } from './routes/workspace';
 import { createStore } from './store';
 
@@ -37,6 +38,7 @@ export async function buildApp({ db, demoUser, demoPassword }: AppOptions) {
 
   const store = createStore(db);
   registerWorkspaceRoute(app, store);
+  registerResetRoute(app, store);
 
   return app;
 }
