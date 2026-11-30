@@ -1,10 +1,11 @@
 import { eq, max, sql } from 'drizzle-orm';
-import type { UpdateInput } from '../contracts/schemas';
+import type { PlanInput, UpdateInput } from '../contracts/schemas';
 import type { Evaluation } from '../contracts/types/evaluation';
 import type { Prospect } from '../contracts/types/prospect';
 import type { WorkspaceView } from '../contracts/types/workspace';
 import { applyUpdate } from '../domain/apply-update';
 import { evaluateAll } from '../domain/evaluate';
+import { buildPlan } from '../domain/plan';
 import type { Db } from './db/client';
 import { changes, prospects, workspace } from './db/schema';
 import { AppError } from './errors';
@@ -107,7 +108,38 @@ export function createStore(db: Db, seed: Prospect[] = seedProspects) {
     });
   }
 
-  return { readWorkspace, reset, saveUpdate };
+  /**
+   * Records the manager's choice with a copy of each slot's reasons, in one transaction.
+   * A revision older than the stored one is refused: a fact changed after the manager looked.
+   */
+  async function confirmPlan(input: PlanInput) {
+    return db.transaction(async (tx) => {
+      const [row] = await tx.select().from(workspace).for('update');
+      if (!row) throw new AppError(503, 'NOT_SEEDED', 'Run pnpm db:seed first.');
+      if (row.revision !== input.revision) {
+        throw new AppError(409, 'VERSION_CONFLICT', 'The workspace changed.', {
+          currentRevision: row.revision,
+        });
+      }
+      const result = buildPlan(input, await tx.select().from(prospects));
+      if (!result.ok) throw new AppError(400, result.code, 'The plan was refused.');
+
+      const { plan } = result;
+      const revision = row.revision + 1;
+      await tx.update(workspace).set({ plan, revision });
+      await tx.insert(changes).values({
+        prospectId: null,
+        kind: 'plan',
+        role: input.role,
+        summary: `Plan: ${plan.slots.map((slot) => slot.prospectId).join(', ')}`,
+        before: { plan: row.plan },
+        after: { plan },
+      });
+      return { revision, plan };
+    });
+  }
+
+  return { readWorkspace, reset, saveUpdate, confirmPlan };
 }
 
 export type Store = ReturnType<typeof createStore>;
