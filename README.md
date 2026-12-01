@@ -119,20 +119,20 @@ CI (`.github/workflows/ci.yml`) runs the first three on every push.
 
 Run on the public URL by the agent, with a script in Chromium, on 2026-12-01. Row 5 included an invalid save and a reload. Reset afterwards.
 
-| #   | Check                                                                            | Result | Date       | Checked by |
-| --- | -------------------------------------------------------------------------------- | ------ | ---------- | ---------- |
-| 1   | The page asks for a login, and shows no prospect before it                       | Passed | 2026-12-01 | Agent      |
-| 2   | A wrong password is refused                                                      | Passed | 2026-12-01 | Agent      |
-| 3   | The list shows Birch, Delta, Cedar, Fern, Elm, Alder in that order               | Passed | 2026-12-01 | Agent      |
-| 4   | Cedar's decision window reads "Not asked", with no date                          | Passed | 2026-12-01 | Agent      |
-| 5   | The Cedar walkthrough above, steps 1 to 8                                        | Passed | 2026-12-01 | Agent      |
-| 6   | A filter with no matches names the filters, and Clear filters restores the queue | Passed | 2026-12-01 | Agent      |
-| 7   | Replacing Delta with Fern is refused without a reason and saved with one         | Passed | 2026-12-01 | Agent      |
-| 8   | With Cedar open in two tabs, the second save says "This prospect changed"        | Passed | 2026-12-01 | Agent      |
-| 9   | Reset asks first, then shows the new sample day                                  | Passed | 2026-12-01 | Agent      |
-| 10  | At a phone width the page does not scroll sideways                               | Passed | 2026-12-01 | Agent      |
-| 11  | An update can be saved with the keyboard alone                                   | Passed | 2026-12-01 | Agent      |
-| 12  | `pnpm smoke` passes against the public URL                                       | Passed | 2026-12-01 | Agent      |
+| #   | Check                                                                            | Result | Date       |
+| --- | -------------------------------------------------------------------------------- | ------ | ---------- |
+| 1   | The page asks for a login, and shows no prospect before it                       | Passed | 2026-12-01 |
+| 2   | A wrong password is refused                                                      | Passed | 2026-12-01 |
+| 3   | The list shows Birch, Delta, Cedar, Fern, Elm, Alder in that order               | Passed | 2026-12-01 |
+| 4   | Cedar's decision window reads "Not asked", with no date                          | Passed | 2026-12-01 |
+| 5   | The Cedar walkthrough above, steps 1 to 8                                        | Passed | 2026-12-01 |
+| 6   | A filter with no matches names the filters, and Clear filters restores the queue | Passed | 2026-12-01 |
+| 7   | Replacing Delta with Fern is refused without a reason and saved with one         | Passed | 2026-12-01 |
+| 8   | With Cedar open in two tabs, the second save says "This prospect changed"        | Passed | 2026-12-01 |
+| 9   | Reset asks first, then shows the new sample day                                  | Passed | 2026-12-01 |
+| 10  | At a phone width the page does not scroll sideways                               | Passed | 2026-12-01 |
+| 11  | An update can be saved with the keyboard alone                                   | Passed | 2026-12-01 |
+| 12  | `pnpm smoke` passes against the public URL                                       | Passed | 2026-12-01 |
 
 ## AI use
 
