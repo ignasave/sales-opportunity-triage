@@ -4,7 +4,7 @@ A small web app for a sales manager who can work three inbound opportunities tod
 
 - **Prototype:** https://sales-opportunity-triage-one.vercel.app
 - **Demo login:** in the private submission notes, never in this repository
-- **The exercise as given:** [docs/challenge.md](docs/challenge.md)
+- **The exercise, in our words:** [docs/challenge.md](docs/challenge.md)
 
 ## Who it is for
 
@@ -106,9 +106,9 @@ Last run on 2026-12-01, on macOS with Chromium.
 
 | Command                 | What it covers                                                                                                | Result            |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------- |
-| `pnpm verify`           | Lint, typecheck and unit tests: lanes, questions, order, the 30 and 31 day boundary, drafts, readiness, texts | 314 of 314 passed |
+| `pnpm verify`           | Lint, typecheck and unit tests: lanes, questions, order, the 30 and 31 day boundary, drafts, readiness, texts | 316 of 316 passed |
 | `pnpm test:integration` | The API against Postgres: login on every route, all-or-nothing updates, conflicts, plan, history, Reset       | 83 of 83 passed   |
-| `pnpm test:e2e`         | The Cedar walkthrough, queue and filters, prospect page, update form, plan, keyboard-only update, axe scan    | 53 of 53 passed   |
+| `pnpm test:e2e`         | The Cedar walkthrough, queue and filters, prospect page, update form, plan, keyboard-only update, axe scan    | 56 of 56 passed   |
 | `pnpm smoke`            | The deployed app: refused login, queue, save and reload, Reset                                                | 3 of 3 passed     |
 
 The browser tests reset the database they run against before every test. `pnpm smoke` needs `PUBLIC_URL`, `DEMO_USER` and `DEMO_PASSWORD` in the environment, and it ends with a Reset. It was last run against the public URL above on 2026-12-01.
