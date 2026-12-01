@@ -100,6 +100,6 @@ test('a filter with no matches names the filters and can be cleared', async ({ p
   await page.getByRole('combobox', { name: 'Lane', exact: true }).selectOption('Hold');
   await page.getByRole('combobox', { name: 'Fit', exact: true }).selectOption('Strong');
   await expect(page.getByText('No prospects match: lane is Hold, fit is Strong.')).toBeVisible();
-  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await page.getByRole('navigation').getByRole('button', { name: 'Clear filters' }).click();
   await expect(rows(page)).toHaveCount(6);
 });

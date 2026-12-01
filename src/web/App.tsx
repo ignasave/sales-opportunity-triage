@@ -107,8 +107,11 @@ export function App() {
       )}
       {workspace.data && (
         <Routes key={epoch}>
-          <Route path="/" element={<ProspectPage controls={controls} />} />
-          <Route path="/prospects/:id" element={<ProspectPage controls={controls} />} />
+          {/* One element for both addresses, so filters and drafts outlive a change of prospect. */}
+          <Route path="/" element={<ProspectPage controls={controls} />}>
+            <Route index element={null} />
+            <Route path="prospects/:id" element={null} />
+          </Route>
         </Routes>
       )}
     </>

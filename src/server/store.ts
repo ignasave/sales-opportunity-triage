@@ -156,7 +156,7 @@ export function createStore(db: Db, seed: Prospect[] = seedProspects) {
           currentRevision: row.revision,
         });
       }
-      const result = buildPlan(input, await tx.select().from(prospects));
+      const result = buildPlan(input, await tx.select().from(prospects), row.plan);
       if (!result.ok) throw new AppError(400, result.code, 'The plan was refused.');
 
       const { plan } = result;

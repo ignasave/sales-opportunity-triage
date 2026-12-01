@@ -1,6 +1,5 @@
 import { Sparkles } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MAX_NOTE_LENGTH } from '../../contracts/schemas';
 import type { NoteClaim } from '../../contracts/types/note';
@@ -10,23 +9,29 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { ApiError, readNote } from '../api';
+import type { NoteDraft } from './drafts';
 
 /** Suggests facts from a call note. A person puts each one in the form, then saves the form. */
 export function NotePanel({
   prospectId,
   available,
+  draft,
+  onDraft,
   onAccept,
 }: {
   prospectId: string;
   available: boolean;
+  draft: NoteDraft;
+  onDraft: (change: Partial<NoteDraft>) => void;
   onAccept: (claim: NoteClaim) => void;
 }) {
   const { t } = useTranslation();
-  const [note, setNote] = useState('');
-  const [accepted, setAccepted] = useState<string[]>([]);
+  const { text: note, result, accepted } = draft;
   const suggest = useMutation({
     mutationFn: () => readNote(prospectId, note),
-    onMutate: () => setAccepted([]),
+    onMutate: () => onDraft({ result: null, accepted: [] }),
+    // Also after another prospect was opened: the answer belongs to this one.
+    onSuccess: (answer) => onDraft({ result: answer }),
   });
   const code = suggest.error instanceof ApiError ? suggest.error.code : 'other';
   const words = (claim: NoteClaim) => {
@@ -53,7 +58,7 @@ export function NotePanel({
             disabled={!available}
             maxLength={MAX_NOTE_LENGTH}
             value={note}
-            onChange={(event) => setNote(event.currentTarget.value)}
+            onChange={(event) => onDraft({ text: event.currentTarget.value })}
           />
         )}
       </LabeledField>
@@ -70,7 +75,7 @@ export function NotePanel({
           type="button"
           variant="outline"
           disabled={!available}
-          onClick={() => setNote(t('note.sampleText'))}
+          onClick={() => onDraft({ text: t('note.sampleText') })}
         >
           {t('note.sample')}
         </Button>
@@ -80,10 +85,10 @@ export function NotePanel({
           <AlertDescription>{t([`note.problem.${code}`, 'note.problem.other'])}</AlertDescription>
         </Alert>
       )}
-      {suggest.data && (
+      {result && (
         <div role="status" className="flex flex-col gap-2">
-          {suggest.data.accepted.length === 0 && <p>{t('note.none')}</p>}
-          {suggest.data.accepted.map((claim) => {
+          {result.accepted.length === 0 && <p>{t('note.none')}</p>}
+          {result.accepted.map((claim) => {
             const done = accepted.includes(claim.key);
             const label = t(done ? 'note.accepted' : 'note.accept');
             return (
@@ -103,7 +108,7 @@ export function NotePanel({
                   aria-label={`${label}: ${t(`fact.${claim.key}`)}`}
                   onClick={() => {
                     onAccept(claim);
-                    setAccepted([...accepted, claim.key]);
+                    onDraft({ accepted: [...accepted, claim.key] });
                   }}
                 >
                   {label}
@@ -111,11 +116,11 @@ export function NotePanel({
               </div>
             );
           })}
-          {suggest.data.rejected.length > 0 && (
+          {result.rejected.length > 0 && (
             <>
               <p className="font-medium">{t('note.rejectedTitle')}</p>
               <ul className="list-disc pl-5">
-                {suggest.data.rejected.map(({ claim, why }, index) => (
+                {result.rejected.map(({ claim, why }, index) => (
                   <li key={index}>
                     {words(claim)}: {t(`note.why.${why}`)}
                   </li>

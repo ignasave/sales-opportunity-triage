@@ -1,4 +1,4 @@
-import { expect, list, row, rows, test } from './fixtures';
+import { expect, list, openEditors, row, rows, test } from './fixtures';
 
 const seedOrder = ['Birch', 'Delta', 'Cedar', 'Fern', 'Elm', 'Alder'];
 
@@ -52,7 +52,7 @@ test('names the active filters when nothing matches, and Clear filters restores 
   await expect(
     page.getByText('No prospects match: name contains "zz", lane is Advance, fit is Mixed.'),
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await page.getByRole('navigation').getByRole('button', { name: 'Clear filters' }).click();
   await expect(rows(page)).toContainText(seedOrder);
   await expect(page.getByLabel('Search by name')).toHaveValue('');
 });
@@ -120,4 +120,51 @@ test('on a phone shows the list, then the prospect with a way back', async ({ pa
   expect(await overflow()).toBeLessThanOrEqual(0);
   await page.getByRole('link', { name: 'Back to the queue' }).click();
   await expect(rows(page)).toHaveCount(6);
+});
+
+const opened = (page: import('@playwright/test').Page) =>
+  page.getByRole('main').getByRole('heading', { level: 2 });
+
+test('the open prospect follows the filtered list, and no match leaves nothing to edit', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(opened(page)).toHaveText('Birch');
+  await page.getByLabel('Search by name').fill('Cedar');
+  await expect(rows(page)).toHaveCount(1);
+  await expect(opened(page)).toHaveText('Cedar');
+  await expect(row(page, 'Cedar')).toHaveAttribute('aria-current', 'page');
+
+  await page.getByLabel('Search by name').fill('zz');
+  await expect(page.getByRole('main')).toContainText('Nothing is open');
+  await expect(opened(page)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Save', exact: true })).toHaveCount(0);
+  await page.getByRole('main').getByRole('button', { name: 'Clear filters' }).click();
+  await expect(opened(page)).toHaveText('Cedar');
+});
+
+test('a filter also moves on from a prospect opened by its address', async ({ page }) => {
+  await page.goto('/prospects/birch');
+  await page.getByRole('combobox', { name: 'Lane', exact: true }).selectOption('Hold');
+  await expect(opened(page)).toHaveText('Alder');
+  await expect(page).toHaveURL(/\/prospects\/alder$/);
+  await row(page, 'Alder').click();
+  await expect(rows(page)).toHaveCount(1); // the filter is kept when a prospect is opened
+});
+
+test('a save that takes the open prospect out of the filter keeps it open and listed', async ({
+  page,
+}) => {
+  await page.goto('/prospects/cedar');
+  await page.getByRole('combobox', { name: 'Lane', exact: true }).selectOption('Qualify');
+  await openEditors(page);
+  const fit = page.getByRole('group', { name: 'Fit (a judgment)' });
+  await fit.getByLabel('Fit', { exact: true }).selectOption('Poor');
+  await fit.getByLabel('Reason for the new fit').fill('They need an on-site install');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.locator('[data-sonner-toast]')).toContainText('Cedar saved');
+  await expect(opened(page)).toHaveText('Cedar');
+  await expect(
+    page.getByRole('region', { name: 'Open, outside the filters' }).getByRole('link'),
+  ).toContainText('Cedar');
 });

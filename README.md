@@ -40,7 +40,7 @@ With the six seeded prospects this gives Birch, Delta and Cedar, then Fern and E
 
 **Unknowns.** An unknown buyer never causes Hold. Only "No access", recorded with what was said, does. An unknown decision date keeps a prospect on Qualify, and it is never treated as urgent or late. "Asked, not confirmed" does not count as confirmed, so recording "no budget yet" cannot promote a deal.
 
-**How to challenge a result.** Open the prospect and revise a fact or the fit, and the rules run again. Or replace a slot in today's plan with a written reason. A confirmed plan keeps a copy of its reasons and does not change when facts change later.
+**How to challenge a result.** Open the prospect and revise a fact or the fit, and the rules run again. Or replace a slot in today's plan with a written reason. A confirmed plan keeps a copy of its reasons and does not change when facts change later. Changing one slot keeps the confirmation of the others.
 
 Every decision and assumption behind these rules, including the ones that could be wrong, is in [docs/assumptions.md](docs/assumptions.md). The design is in [docs/plans/2026-11-30-sales-opportunity-triage-design.md](docs/plans/2026-11-30-sales-opportunity-triage-design.md).
 
@@ -94,6 +94,7 @@ In `.env`, set `DATABASE_URL` and `TEST_DATABASE_URL` to `postgres://triage@loca
 - **Lane, reasons and order are computed on every read** and never stored, so a label cannot contradict the facts under it. Only the confirmed plan and the history keep copies.
 - **One update is one transaction:** facts, fit, next action, version and a history row are saved together or not at all.
 - **Outdated copies are refused.** Each prospect has a version and the workspace a revision. A stale save gets a 409, the draft is kept, and the form sends only the fields that were edited, so a retry does not undo someone else's change.
+- **Drafts outlive a change of prospect.** What is typed on one prospect is kept in the page while another is open, and marked in the list. It is lost on a reload, after the browser's own warning.
 - **Validation lives on the server.** The form shows the server's refusal at each field instead of repeating the rules in the browser.
 - **Call notes** are optional. A LangGraph graph (`src/server/notes`) asks an OpenAI model, through the OpenAI SDK, for facts with exact quotes, fixed code rejects a quote that is not in the note, and a second call checks that the quote states the fact. It suggests and never saves: a person puts each fact in the form. The lane always comes from the rules.
 - **Preview and Compare** are computed by the server with the same rules as a save.
@@ -105,9 +106,9 @@ Run on 2026-11-30, on macOS with Chromium.
 
 | Command                 | What it covers                                                                                                | Result            |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------- |
-| `pnpm verify`           | Lint, typecheck and unit tests: lanes, questions, order, the 30 and 31 day boundary, drafts, readiness, texts | 306 of 306 passed |
+| `pnpm verify`           | Lint, typecheck and unit tests: lanes, questions, order, the 30 and 31 day boundary, drafts, readiness, texts | 313 of 313 passed |
 | `pnpm test:integration` | The API against Postgres: login on every route, all-or-nothing updates, conflicts, plan, history, Reset       | 83 of 83 passed   |
-| `pnpm test:e2e`         | The Cedar walkthrough, queue and filters, prospect page, update form, plan, keyboard-only update, axe scan    | 43 of 43 passed   |
+| `pnpm test:e2e`         | The Cedar walkthrough, queue and filters, prospect page, update form, plan, keyboard-only update, axe scan    | 53 of 53 passed   |
 | `pnpm smoke`            | The deployed app: refused login, queue, save and reload, Reset                                                | 3 of 3 passed     |
 
 The browser tests reset the database they run against before every test. `pnpm smoke` needs `PUBLIC_URL`, `DEMO_USER` and `DEMO_PASSWORD` in the environment, and it ends with a Reset. It was run against the public URL above on 2026-11-30.
@@ -160,7 +161,6 @@ For the owner to run on the public URL. Result, date and name are left blank unt
 - **Login guesses are not limited**, so the password must be long and random. There is no logout: close the browser.
 - **Reset starts a new sample day** from the browser's date and clears the plan and the history, for everyone.
 - Slots can be replaced but not reordered. A plan is shown in queue order.
-- When a confirmed prospect is no longer suggested, replacing another slot asks for a reason for it too.
 - A refused fact names the fact, not the exact field inside it.
 - English only. Dates are shown as `YYYY-MM-DD`.
 

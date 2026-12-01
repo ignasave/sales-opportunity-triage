@@ -7,25 +7,29 @@ import {
   History as HistoryIcon,
   ListChecks,
   Rocket,
+  SearchX,
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useMatch, useNavigate } from 'react-router-dom';
 import type { Reason } from '../../contracts/types/evaluation';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { workspaceQuery } from '../api';
+import { planView } from '../plan/readiness';
 import { SwapDialog } from '../plan/SwapDialog';
 import { usePlan, type Swap } from '../plan/usePlan';
+import { filterQueue, type QueueFilterValues } from '../queue/filter';
 import { CompareModal } from '../queue/CompareModal';
 import { formatUsd, questionText, reasonText } from '../present';
 import { Sidebar } from '../Sidebar';
 import { LANE } from '../theme';
 import type { WorkspaceView } from '../../contracts/types/workspace';
 import { History } from './History';
-import { UpdateForm } from './UpdateForm';
+import { isUnsaved, withDraft, type Drafts, type Unsaved } from './drafts';
+import { UpdateForm, type DraftChange } from './UpdateForm';
 
 const reasonList = (list: (Reason | null)[]) => (
   <ul className="flex list-disc flex-col gap-1.5 pl-5">
@@ -33,13 +37,49 @@ const reasonList = (list: (Reason | null)[]) => (
   </ul>
 );
 
+const NO_FILTERS: QueueFilterValues = { search: '' };
+
 /** The list on the left and the open prospect on the right. On a phone, one at a time. */
 export function ProspectPage({ controls }: { controls: ReactNode }) {
   const { data } = useQuery(workspaceQuery);
-  const { id } = useParams();
-  if (!data) return null;
-  // Without a prospect in the address, the first in the queue is open.
-  const current = id ?? data.prospects[0]?.id ?? '';
+  return data ? <Page workspace={data} controls={controls} /> : null;
+}
+
+function Page({ workspace, controls }: { workspace: WorkspaceView; controls: ReactNode }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const id = useMatch('/prospects/:id')?.params.id;
+  const [filters, setFilters] = useState(NO_FILTERS);
+  // Without a prospect in the address, this one is open. It does not move when the order does.
+  const [home, setHome] = useState(workspace.prospects[0]?.id ?? '');
+  // Set when a filter leaves nothing to show, so there is nothing to edit either.
+  const [blank, setBlank] = useState(false);
+  const [drafts, setDrafts] = useState<Drafts>({});
+  const today = planView(workspace).slots.map((slot) => slot.prospect.id);
+  const shown = filterQueue(workspace.prospects, filters, today);
+  const open = id ?? home;
+  const empty = blank && shown.length === 0;
+
+  // The open prospect follows the list: when a filter hides it, the first one shown opens.
+  const changeFilters = (next: QueueFilterValues) => {
+    setFilters(next);
+    const left = filterQueue(workspace.prospects, next, today);
+    setBlank(left.length === 0);
+    const first = left[0]?.id;
+    if (!first || left.some((prospect) => prospect.id === open)) return;
+    if (id) navigate(`/prospects/${first}`, { replace: true });
+    else setHome(first);
+  };
+  const clear = () => changeFilters(NO_FILTERS);
+
+  const anyUnsaved = Object.values(drafts).some(isUnsaved);
+  useEffect(() => {
+    if (!anyUnsaved) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [anyUnsaved]);
+
   return (
     <div className="flex min-h-dvh flex-col md:flex-row">
       <aside
@@ -48,7 +88,15 @@ export function ProspectPage({ controls }: { controls: ReactNode }) {
           id && 'hidden',
         )}
       >
-        <Sidebar workspace={data} current={current} />
+        <Sidebar
+          workspace={workspace}
+          current={empty ? null : open}
+          shown={shown}
+          filters={filters}
+          onFilters={changeFilters}
+          onClear={clear}
+          drafts={drafts}
+        />
       </aside>
       <main
         className={cn(
@@ -64,7 +112,28 @@ export function ProspectPage({ controls }: { controls: ReactNode }) {
           </Button>
           {controls}
         </div>
-        <Detail key={current} id={current} workspace={data} />
+        {empty ? (
+          <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed bg-card px-6 py-20 text-center">
+            <SearchX aria-hidden className="size-9 text-muted-foreground" />
+            <p className="font-heading text-xl font-semibold">{t('prospect.nothingOpen')}</p>
+            <p className="text-muted-foreground">{t('prospect.nothingOpenHelp')}</p>
+            <Button variant="outline" onClick={clear}>
+              {t('queue.clearFilters')}
+            </Button>
+          </div>
+        ) : (
+          <Detail
+            key={open}
+            id={open}
+            workspace={workspace}
+            draft={drafts[open]}
+            onDraft={(change) =>
+              setDrafts((all) =>
+                withDraft(all, open, typeof change === 'function' ? change(all[open]) : change),
+              )
+            }
+          />
+        )}
       </main>
     </div>
   );
@@ -75,7 +144,17 @@ function BackText() {
   return <>{t('prospect.back')}</>;
 }
 
-function Detail({ id, workspace }: { id: string; workspace: WorkspaceView }) {
+function Detail({
+  id,
+  workspace,
+  draft,
+  onDraft,
+}: {
+  id: string;
+  workspace: WorkspaceView;
+  draft: Unsaved | undefined;
+  onDraft: DraftChange;
+}) {
   const { t } = useTranslation();
   const [swap, setSwap] = useState<Swap | null>(null);
   const [comparing, setComparing] = useState(false);
@@ -143,11 +222,15 @@ function Detail({ id, workspace }: { id: string; workspace: WorkspaceView }) {
                   ? 'prospect.onHold'
                   : evaluation.question
                     ? 'queue.column.question'
-                    : 'prospect.readyToAdvance',
+                    : 'prospect.decision',
               )}
             </p>
             <p className="font-heading text-2xl font-bold">
-              {held ? reasonText(held) : questionText(evaluation.question)}
+              {held
+                ? reasonText(held)
+                : evaluation.question
+                  ? questionText(evaluation.question)
+                  : t(`prospect.ready.${evaluation.alsoAsk[0] ?? 'none'}`)}
             </p>
             {deciding && <p className="mt-1.5">{reasonText(deciding)}</p>}
           </div>
@@ -170,6 +253,8 @@ function Detail({ id, workspace }: { id: string; workspace: WorkspaceView }) {
         prospect={prospect}
         sampleDay={workspace.sampleDay}
         aiAvailable={workspace.aiAvailable ?? false}
+        draft={draft}
+        onDraft={onDraft}
       >
         <Tabs defaultValue="why" className="rounded-2xl border bg-card p-6">
           <TabsList aria-label={t('prospect.moreTabs')}>

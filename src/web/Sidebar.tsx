@@ -1,6 +1,5 @@
-import { useState } from 'react';
 import { format, parseISO } from 'date-fns';
-import { CirclePause, ListOrdered, Star } from 'lucide-react';
+import { CirclePause, FolderOpen, ListOrdered, PencilLine, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import type { ProspectView, WorkspaceView } from '../contracts/types/workspace';
@@ -11,18 +10,19 @@ import { actionState } from './plan/readiness';
 import { usePlan } from './plan/usePlan';
 import { factStatusText, formatUsd, questionText } from './present';
 import { QueueFilters } from './queue/QueueFilters';
-import { describeFilters, filterQueue, type QueueFilterValues } from './queue/filter';
-
-const NO_FILTERS: QueueFilterValues = { search: '' };
+import { describeFilters, type QueueFilterValues } from './queue/filter';
+import { isUnsaved, type Drafts } from './prospect/drafts';
 
 function Row({
   prospect,
   active,
   today,
+  unsaved,
 }: {
   prospect: ProspectView;
   active: boolean;
   today: boolean;
+  unsaved: boolean;
 }) {
   const { t } = useTranslation();
   const { id, name, potentialAcvUsd, fit, facts, evaluation, nextAction } = prospect;
@@ -60,6 +60,11 @@ function Row({
               : t('queue.needsAction')}
           </span>
         )}
+        {unsaved && (
+          <span className="flex items-center gap-1.5 font-medium text-[#7a4200]">
+            <PencilLine aria-hidden className="size-4" /> {t('prospect.unsaved')}
+          </span>
+        )}
         {held && !today && <span className="text-[#414b64]">{t('queue.laneHelp.hold')}</span>}
       </Link>
     </li>
@@ -67,15 +72,39 @@ function Row({
 }
 
 /** Every prospect in queue order: today's three, who is next, and who is on hold. */
-export function Sidebar({ workspace, current }: { workspace: WorkspaceView; current: string }) {
+export function Sidebar({
+  workspace,
+  current,
+  shown,
+  filters,
+  onFilters,
+  onClear,
+  drafts,
+}: {
+  workspace: WorkspaceView;
+  /** The open prospect. Null when nothing is. */
+  current: string | null;
+  shown: ProspectView[];
+  filters: QueueFilterValues;
+  onFilters: (next: QueueFilterValues) => void;
+  onClear: () => void;
+  drafts: Drafts;
+}) {
   const { t } = useTranslation();
-  const [filters, setFilters] = useState(NO_FILTERS);
   const { view, confirm, problemText, name } = usePlan(workspace);
   const today = view.slots.map((slot) => slot.prospect.id);
-  const shown = filterQueue(workspace.prospects, filters, today);
   const held = (p: ProspectView) => p.evaluation?.lane === 'hold';
   const counts = { ready: view.readyCount, slots: view.slotCount };
+  // A save can take the open prospect out of the filters. It stays listed while it is open.
+  const outside = workspace.prospects.filter((p) => p.id === current && !shown.includes(p));
   const groups = [
+    {
+      key: 'outside',
+      Icon: FolderOpen,
+      label: t('prospect.outside'),
+      title: t('prospect.outside'),
+      items: outside,
+    },
     {
       key: 'today',
       Icon: Star,
@@ -107,7 +136,7 @@ export function Sidebar({ workspace, current }: { workspace: WorkspaceView; curr
             {t('app.sampleDay', { day: format(parseISO(workspace.sampleDay), 'EEE MMM d') })}
           </span>
         </div>
-        <QueueFilters value={filters} onChange={setFilters} />
+        <QueueFilters value={filters} onChange={onFilters} />
       </div>
       <nav
         aria-label={t('prospect.list')}
@@ -121,7 +150,7 @@ export function Sidebar({ workspace, current }: { workspace: WorkspaceView; curr
         {shown.length === 0 && (
           <div role="status" className="flex flex-col items-start gap-3">
             <p>{t('queue.noMatches', { filters: describeFilters(filters).join(', ') })}</p>
-            <Button variant="outline" onClick={() => setFilters(NO_FILTERS)}>
+            <Button variant="outline" onClick={onClear}>
               {t('queue.clearFilters')}
             </Button>
           </div>
@@ -139,7 +168,8 @@ export function Sidebar({ workspace, current }: { workspace: WorkspaceView; curr
                       key={p.id}
                       prospect={p}
                       active={p.id === current}
-                      today={key === 'today'}
+                      today={today.includes(p.id)}
+                      unsaved={isUnsaved(drafts[p.id])}
                     />
                   ))}
                 </ul>

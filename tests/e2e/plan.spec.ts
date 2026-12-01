@@ -1,5 +1,5 @@
 import type { APIRequestContext, Page } from '@playwright/test';
-import { expect, row, test, today } from './fixtures';
+import { expect, openProspect, row, test, today } from './fixtures';
 
 const plan = (page: Page) => page.getByRole('region', { name: "Today's plan" });
 const slots = (page: Page) => plan(page).getByRole('link');
@@ -49,7 +49,7 @@ test('swaps Cedar for the next in line only with a reason, and keeps the reason'
   await expect(dialog).toHaveCount(0);
   await expect(slots(page)).toContainText(['Birch', 'Delta', 'Fern']);
   await page.reload();
-  await row(page, 'Fern').click();
+  await openProspect(page, 'Fern');
   await expect(slotDetail(page)).toContainText("Manager's reason: Their budget call is today");
 });
 
@@ -147,7 +147,28 @@ test('Reset leaves no old value in the form, also on the first prospect', async 
     await page.getByRole('button', { name: 'Reset', exact: true }).click();
     await page.getByRole('button', { name: 'Reset the data' }).click();
     await expect(page).toHaveURL(/\/$/);
-    await row(page, id === 'cedar' ? 'Cedar' : 'Birch').click();
+    await openProspect(page, id === 'cedar' ? 'Cedar' : 'Birch');
     await expect(page.getByLabel('What happens next')).toHaveValue('');
   }
+});
+
+test('a confirmed slot that is no longer suggested does not block changing another', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/prospects/delta');
+  await confirm(page);
+  await expect(heading(page)).toContainText('confirmed');
+  await updateCedar(request, poorFit);
+  await page.reload();
+  await page.getByRole('button', { name: 'Swap out of today' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Replace Delta' });
+  await dialog.getByLabel('Replace with').selectOption('Elm');
+  await dialog.getByLabel('Reason').fill('Their engineer is free only today');
+  await dialog.getByRole('button', { name: 'Replace and confirm' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(slots(page)).toHaveCount(3);
+  for (const name of ['Birch', 'Elm', 'Cedar']) await expect(plan(page)).toContainText(name);
+  await openProspect(page, 'Cedar');
+  await expect(slotDetail(page)).toContainText('Lane: Qualify · now Hold');
 });

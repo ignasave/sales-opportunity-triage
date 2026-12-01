@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { expect, openProspect, test } from './fixtures';
 
 const panel = (page: Page) => page.getByRole('region', { name: 'Draft from a call note' });
 const group = (page: Page, name: string) =>
@@ -59,4 +59,18 @@ test('keeps the note when the model fails', async ({ page }) => {
   await panel(page).getByRole('button', { name: 'Suggest facts' }).click();
   await expect(panel(page)).toContainText('The model did not answer. Your note is kept');
   await expect(panel(page).getByLabel('Call note')).toHaveValue('Ana signs the order herself.');
+});
+
+test('keeps the note and its suggestions while another prospect is open', async ({ page }) => {
+  await connectModel(page);
+  await page.goto('/prospects/cedar');
+  await panel(page).getByRole('button', { name: 'Use a sample note' }).click();
+  await panel(page).getByRole('button', { name: 'Suggest facts' }).click();
+  await expect(panel(page)).toContainText(quote);
+  await openProspect(page, 'Fern');
+  await expect(panel(page).getByLabel('Call note')).toHaveValue('');
+  await expect(panel(page)).not.toContainText(quote);
+  await openProspect(page, 'Cedar');
+  await expect(panel(page)).toContainText(quote);
+  await expect(panel(page).getByLabel('Call note')).not.toHaveValue('');
 });

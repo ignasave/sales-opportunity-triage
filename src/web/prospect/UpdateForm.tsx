@@ -8,7 +8,7 @@ import {
   UserRound,
   Wallet,
 } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useForm, type FieldPath } from 'react-hook-form';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
@@ -27,9 +27,13 @@ import { ApiError, previewUpdate, saveUpdate, workspaceQuery } from '../api';
 import { en } from '../locales/en';
 import { actionText, factText } from '../present';
 import { useRole } from '../RoleSwitch';
+import { EMPTY_NOTE, type Unsaved } from './drafts';
 import { NotePanel } from './NotePanel';
 import { useDebounced } from '../useDebounced';
-import { claimValues, toDraft, toUpdateInput, type Draft } from './draft';
+import { claimValues, isDirty, toDraft, toUpdateInput, type Draft } from './draft';
+
+/** Replaces parts of the open prospect's draft, or works them out from the current ones. */
+export type DraftChange = (change: Unsaved | ((now: Unsaved | undefined) => Unsaved)) => void;
 
 type Values = Draft['values'];
 type Path = FieldPath<Values>;
@@ -55,25 +59,45 @@ export function UpdateForm({
   prospect,
   sampleDay,
   aiAvailable,
+  draft,
+  onDraft,
   children,
 }: {
   prospect: ProspectView;
   sampleDay: string;
   aiAvailable: boolean;
+  /** Work put aside on this prospect, to start from. */
+  draft: Unsaved | undefined;
+  onDraft: DraftChange;
   /** Shown under the facts and the fit. */
   children: ReactNode;
 }) {
   const { t } = useTranslation();
   const role = useRole();
   const queryClient = useQueryClient();
-  const form = useForm<Values>({ defaultValues: toDraft(prospect).values });
+  // Read once: from here on the form is the source, and reports back what is unsaved.
+  const [kept] = useState(draft?.form);
+  const form = useForm<Values>({ defaultValues: kept?.values ?? toDraft(prospect).values });
   const values = form.watch();
   // The draft is compared with the prospect it was started from, also after a conflict (D38).
-  const [baseline, setBaseline] = useState(prospect);
+  const [baseline, setBaseline] = useState(kept?.baseline ?? prospect);
   // The editors a person has opened: facts by key, and the fit.
-  const [open, setOpen] = useState<string[]>([]);
+  const [open, setOpen] = useState<string[]>(kept?.open ?? []);
   const show = (part: string) => setOpen((all) => (all.includes(part) ? all : [...all, part]));
-  const [problem, setProblem] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(
+    kept && kept.baseline.version !== prospect.version ? 'VERSION_CONFLICT' : null,
+  );
+
+  // Keeps what is unsaved above this page, so opening another prospect does not lose it.
+  const unsaved = isDirty({ baseline, values }) ? { baseline, values, open } : undefined;
+  const report = useRef(onDraft);
+  useEffect(() => {
+    report.current = onDraft;
+  });
+  const state = JSON.stringify(unsaved);
+  useEffect(() => {
+    report.current({ form: state === undefined ? undefined : JSON.parse(state) });
+  }, [state]);
 
   /** The inputs a refusal is about, each with its own message. */
   const fieldErrors = ({ code, details }: ApiError) => {
@@ -114,6 +138,7 @@ export function UpdateForm({
     onSuccess: async ({ before, after }) => {
       const view = await queryClient.fetchQuery({ ...workspaceQuery, staleTime: 0 });
       const saved = view.prospects.find((candidate) => candidate.id === prospect.id) ?? prospect;
+      onDraft({ form: undefined });
       setBaseline(saved);
       form.reset(toDraft(saved).values);
       const lane = (code: string | null) => t(`lane.${code}`);
@@ -391,6 +416,10 @@ export function UpdateForm({
         <NotePanel
           prospectId={prospect.id}
           available={aiAvailable}
+          draft={draft?.note ?? EMPTY_NOTE}
+          onDraft={(change) =>
+            onDraft((now) => ({ note: { ...(now?.note ?? EMPTY_NOTE), ...change } }))
+          }
           onAccept={(claim) => {
             show(claim.key);
             Object.entries(claimValues(claim)).forEach(([field, value]) =>
