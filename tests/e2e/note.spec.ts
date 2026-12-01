@@ -75,3 +75,77 @@ test('keeps the note and its suggestions while another prospect is open', async 
   await expect(panel(page)).toContainText(quote);
   await expect(panel(page).getByLabel('Call note')).not.toHaveValue('');
 });
+
+test('drops the suggestions when the note they came from is edited', async ({ page }) => {
+  await connectModel(page);
+  await page.goto('/prospects/cedar');
+  const note = panel(page).getByLabel('Call note');
+  const accept = panel(page).getByRole('button', { name: 'Put in the form: Buyer' });
+  await note.fill(`Spoke today. ${quote}`);
+  await panel(page).getByRole('button', { name: 'Suggest facts' }).click();
+  await expect(accept).toBeVisible();
+  await note.fill('Spoke today. Ana cannot approve the purchase.');
+  await expect(accept).toHaveCount(0);
+  await expect(panel(page)).not.toContainText(quote);
+  await expect(panel(page).getByRole('button', { name: 'Suggest facts' })).toBeEnabled();
+
+  await panel(page).getByRole('button', { name: 'Suggest facts' }).click();
+  await expect(accept).toBeVisible();
+  await panel(page).getByRole('button', { name: 'Use a sample note' }).click();
+  await expect(accept).toHaveCount(0);
+});
+
+test('ignores an answer for a note that was edited while it was read', async ({ page }) => {
+  await connectModel(page);
+  const held: (() => void)[] = [];
+  const changed = { key: 'budget', status: 'known', value: '$60k', quote: 'Budget is $60k.' };
+  await page.route('**/note', async (route) => {
+    const first = held.length === 0;
+    await new Promise<void>((release) => held.push(release));
+    await route.fulfill({ json: first ? result : { accepted: [changed], rejected: [] } });
+  });
+  await page.goto('/prospects/cedar');
+  const note = panel(page).getByLabel('Call note');
+  const suggest = panel(page).getByRole('button', { name: 'Suggest facts' });
+  await note.fill(`Spoke today. ${quote}`);
+  await suggest.click();
+  await expect.poll(() => held.length).toBe(1);
+  await note.fill('Spoke today. Ana cannot approve the purchase. Budget is $60k.');
+  // The old answer does not hold up reading the new note.
+  await suggest.click();
+  await expect.poll(() => held.length).toBe(2);
+  const late = page.waitForResponse('**/note');
+  held[0]?.();
+  await late;
+  held[1]?.();
+  await expect(panel(page).getByRole('button', { name: 'Put in the form: Budget' })).toBeVisible();
+  await expect(panel(page)).not.toContainText(quote);
+});
+
+test('ignores an answer that arrives after the note was edited, with nothing read since', async ({
+  page,
+}) => {
+  await connectModel(page);
+  let release = () => {};
+  const gate = new Promise<void>((done) => (release = done));
+  await page.route('**/note', async (route) => {
+    await gate;
+    await route.fulfill({ json: result });
+  });
+  await page.goto('/prospects/cedar');
+  const note = panel(page).getByLabel('Call note');
+  await note.fill(`Spoke today. ${quote}`);
+  const sent = page.waitForRequest('**/note');
+  await panel(page).getByRole('button', { name: 'Suggest facts' }).click();
+  await sent;
+  await note.fill('Spoke today. Ana cannot approve the purchase.');
+  // Also while another prospect is open, when the answer is written to the kept draft.
+  await openProspect(page, 'Fern');
+  const late = page.waitForResponse('**/note');
+  release();
+  await late;
+  await openProspect(page, 'Cedar');
+  await expect(note).toHaveValue('Spoke today. Ana cannot approve the purchase.');
+  await page.waitForTimeout(300);
+  await expect(panel(page)).not.toContainText(quote);
+});

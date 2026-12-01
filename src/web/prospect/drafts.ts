@@ -10,6 +10,13 @@ export interface NoteDraft {
 
 export const EMPTY_NOTE: NoteDraft = { text: '', result: null, accepted: [] };
 
+/** Suggestions belong to the words they came from, so changing the note drops them (D72). */
+export const withNoteText = (text: string): NoteDraft => ({ ...EMPTY_NOTE, text });
+
+/** Adds an answer, unless the note was changed, cleared or Reset while it was read (D72). */
+export const withAnswer = (note: NoteDraft, read: string, result: NoteResult): NoteDraft =>
+  note.text === read ? { ...note, result, accepted: [] } : note;
+
 /** Work not yet saved on one prospect. It is kept in the page while another one is open (D69). */
 export interface Unsaved {
   form?: Draft & { open: string[] };

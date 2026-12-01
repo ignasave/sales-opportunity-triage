@@ -9,7 +9,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { ApiError, readNote } from '../api';
-import type { NoteDraft } from './drafts';
+import { withAnswer, withNoteText, type NoteDraft } from './drafts';
 
 /** Suggests facts from a call note. A person puts each one in the form, then saves the form. */
 export function NotePanel({
@@ -22,17 +22,22 @@ export function NotePanel({
   prospectId: string;
   available: boolean;
   draft: NoteDraft;
-  onDraft: (change: Partial<NoteDraft>) => void;
+  onDraft: (change: (now: NoteDraft) => NoteDraft) => void;
   onAccept: (claim: NoteClaim) => void;
 }) {
   const { t } = useTranslation();
   const { text: note, result, accepted } = draft;
   const suggest = useMutation({
-    mutationFn: () => readNote(prospectId, note),
-    onMutate: () => onDraft({ result: null, accepted: [] }),
+    mutationFn: (read: string) => readNote(prospectId, read),
+    onMutate: () => onDraft((now) => withNoteText(now.text)),
     // Also after another prospect was opened: the answer belongs to this one.
-    onSuccess: (answer) => onDraft({ result: answer }),
+    onSuccess: (answer, read) => onDraft((now) => withAnswer(now, read, answer)),
   });
+  const changeText = (text: string) => {
+    // Stops waiting for the old note, and drops its error.
+    suggest.reset();
+    onDraft(() => withNoteText(text));
+  };
   const code = suggest.error instanceof ApiError ? suggest.error.code : 'other';
   const words = (claim: NoteClaim) => {
     const detail =
@@ -58,7 +63,7 @@ export function NotePanel({
             disabled={!available}
             maxLength={MAX_NOTE_LENGTH}
             value={note}
-            onChange={(event) => onDraft({ text: event.currentTarget.value })}
+            onChange={(event) => changeText(event.currentTarget.value)}
           />
         )}
       </LabeledField>
@@ -67,7 +72,7 @@ export function NotePanel({
           type="button"
           variant="secondary"
           disabled={!available || suggest.isPending}
-          onClick={() => suggest.mutate()}
+          onClick={() => suggest.mutate(note)}
         >
           <Sparkles aria-hidden /> {t(suggest.isPending ? 'note.reading' : 'note.suggest')}
         </Button>
@@ -75,7 +80,7 @@ export function NotePanel({
           type="button"
           variant="outline"
           disabled={!available}
-          onClick={() => onDraft({ text: t('note.sampleText') })}
+          onClick={() => changeText(t('note.sampleText'))}
         >
           {t('note.sample')}
         </Button>
@@ -108,7 +113,7 @@ export function NotePanel({
                   aria-label={`${label}: ${t(`fact.${claim.key}`)}`}
                   onClick={() => {
                     onAccept(claim);
-                    onDraft({ accepted: [...accepted, claim.key] });
+                    onDraft((now) => ({ ...now, accepted: [...now.accepted, claim.key] }));
                   }}
                 >
                   {label}

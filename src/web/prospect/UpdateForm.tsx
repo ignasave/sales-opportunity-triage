@@ -417,9 +417,7 @@ export function UpdateForm({
           prospectId={prospect.id}
           available={aiAvailable}
           draft={draft?.note ?? EMPTY_NOTE}
-          onDraft={(change) =>
-            onDraft((now) => ({ note: { ...(now?.note ?? EMPTY_NOTE), ...change } }))
-          }
+          onDraft={(change) => onDraft((now) => ({ note: change(now?.note ?? EMPTY_NOTE) }))}
           onAccept={(claim) => {
             show(claim.key);
             Object.entries(claimValues(claim)).forEach(([field, value]) =>

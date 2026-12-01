@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { seedProspects } from '../../server/seed-data';
 import { toDraft } from './draft';
-import { EMPTY_NOTE, isUnsaved, withDraft } from './drafts';
+import { EMPTY_NOTE, isUnsaved, withAnswer, withDraft, withNoteText } from './drafts';
 
 const [cedar] = seedProspects.filter((p) => p.id === 'cedar');
 if (!cedar) throw new Error('No Cedar.');
@@ -18,6 +18,18 @@ describe('withDraft', () => {
     const both = { cedar: { form, note } };
     expect(isUnsaved(withDraft(both, 'cedar', { form: undefined }).cedar)).toBe(true);
     expect(withDraft({ cedar: { form } }, 'cedar', { form: undefined })).toEqual({});
+  });
+});
+
+describe('a call note and its suggestions', () => {
+  const result = { accepted: [], rejected: [] };
+  it('drops the suggestions when the text changes', () => {
+    expect(withNoteText('Ana cannot')).toEqual({ text: 'Ana cannot', result: null, accepted: [] });
+  });
+  it('takes an answer only for the text that was read', () => {
+    expect(withAnswer(note, 'Ana signs', result)).toEqual({ ...note, result });
+    expect(withAnswer(withNoteText('Ana cannot'), 'Ana signs', result).result).toBeNull();
+    expect(withAnswer(EMPTY_NOTE, 'Ana signs', result)).toEqual(EMPTY_NOTE);
   });
 });
 
