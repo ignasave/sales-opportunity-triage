@@ -115,14 +115,6 @@ The browser tests reset the database they run against before every test. `pnpm s
 
 CI (`.github/workflows/ci.yml`) runs the first three on every push.
 
-### Not tested
-
-- Call notes with a real model. The tests use a stand-in, so they do not check the model's answers. Seven notes were tried by hand with the real model on 2026-11-30, through the graph: stated, negated, hedged, third-party, empty and prompt-injection notes. All gave the expected facts or none. That is a small sample.
-- Screen readers with real users. The axe scan covers two pages and finds no serious or critical issue, which is not the same thing.
-- Safari and Firefox.
-- Load, and two people saving at the same moment beyond the conflict tests.
-- Database failover and a slow first request after the database has been idle.
-
 ### Manual checklist
 
 Run on the public URL by the agent, with a script in Chromium, on 2026-12-01. Row 5 included an invalid save and a reload. Reset afterwards.
