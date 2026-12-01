@@ -102,7 +102,7 @@ In `.env`, set `DATABASE_URL` and `TEST_DATABASE_URL` to `postgres://triage@loca
 
 ## What was tested
 
-Run on 2026-11-30, on macOS with Chromium.
+Last run on 2026-12-01, on macOS with Chromium.
 
 | Command                 | What it covers                                                                                                | Result            |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------- |
@@ -111,7 +111,7 @@ Run on 2026-11-30, on macOS with Chromium.
 | `pnpm test:e2e`         | The Cedar walkthrough, queue and filters, prospect page, update form, plan, keyboard-only update, axe scan    | 53 of 53 passed   |
 | `pnpm smoke`            | The deployed app: refused login, queue, save and reload, Reset                                                | 3 of 3 passed     |
 
-The browser tests reset the database they run against before every test. `pnpm smoke` needs `PUBLIC_URL`, `DEMO_USER` and `DEMO_PASSWORD` in the environment, and it ends with a Reset. It was run against the public URL above on 2026-11-30.
+The browser tests reset the database they run against before every test. `pnpm smoke` needs `PUBLIC_URL`, `DEMO_USER` and `DEMO_PASSWORD` in the environment, and it ends with a Reset. It was last run against the public URL above on 2026-12-01.
 
 CI (`.github/workflows/ci.yml`) runs the first three on every push.
 
@@ -125,34 +125,44 @@ CI (`.github/workflows/ci.yml`) runs the first three on every push.
 
 ### Manual checklist
 
-For the owner to run on the public URL. Result, date and name are left blank until then.
+Run on the public URL by the agent, with a script in Chromium, on 2026-12-01. Row 5 included an invalid save and a reload. Reset afterwards.
 
-| #   | Check                                                                            | Result | Date | Checked by |
-| --- | -------------------------------------------------------------------------------- | ------ | ---- | ---------- |
-| 1   | The page asks for a login, and shows no prospect before it                       |        |      |            |
-| 2   | A wrong password is refused                                                      |        |      |            |
-| 3   | The list shows Birch, Delta, Cedar, Fern, Elm, Alder in that order               |        |      |            |
-| 4   | Cedar's decision window reads "Not asked", with no date                          |        |      |            |
-| 5   | The Cedar walkthrough above, steps 1 to 8                                        |        |      |            |
-| 6   | A filter with no matches names the filters, and Clear filters restores the queue |        |      |            |
-| 7   | Replacing Cedar with Fern is refused without a reason and saved with one         |        |      |            |
-| 8   | With Cedar open in two tabs, the second save says "This prospect changed"        |        |      |            |
-| 9   | Reset asks first, then shows the new sample day                                  |        |      |            |
-| 10  | At a phone width the page does not scroll sideways                               |        |      |            |
-| 11  | An update can be saved with the keyboard alone                                   |        |      |            |
-| 12  | `pnpm smoke` passes against the public URL                                       |        |      |            |
+| #   | Check                                                                            | Result | Date       | Checked by |
+| --- | -------------------------------------------------------------------------------- | ------ | ---------- | ---------- |
+| 1   | The page asks for a login, and shows no prospect before it                       | Passed | 2026-12-01 | Agent      |
+| 2   | A wrong password is refused                                                      | Passed | 2026-12-01 | Agent      |
+| 3   | The list shows Birch, Delta, Cedar, Fern, Elm, Alder in that order               | Passed | 2026-12-01 | Agent      |
+| 4   | Cedar's decision window reads "Not asked", with no date                          | Passed | 2026-12-01 | Agent      |
+| 5   | The Cedar walkthrough above, steps 1 to 8                                        | Passed | 2026-12-01 | Agent      |
+| 6   | A filter with no matches names the filters, and Clear filters restores the queue | Passed | 2026-12-01 | Agent      |
+| 7   | Replacing Delta with Fern is refused without a reason and saved with one         | Passed | 2026-12-01 | Agent      |
+| 8   | With Cedar open in two tabs, the second save says "This prospect changed"        | Passed | 2026-12-01 | Agent      |
+| 9   | Reset asks first, then shows the new sample day                                  | Passed | 2026-12-01 | Agent      |
+| 10  | At a phone width the page does not scroll sideways                               | Passed | 2026-12-01 | Agent      |
+| 11  | An update can be saved with the keyboard alone                                   | Passed | 2026-12-01 | Agent      |
+| 12  | `pnpm smoke` passes against the public URL                                       | Passed | 2026-12-01 | Agent      |
 
 ## AI use
 
 **What the agents produced.** The design, the requirements, the plan, the code, the tests and the draft of this README were written by Claude through Claude Code, working story by story with the quantum-loop plugin. Each story was accepted only after its commands ran and passed. Rules and validation are fixed code. The one feature that calls a model is the optional call note, described above.
 
-**Another submission.** After the first version was finished, the owner found another public submission for the same exercise. The agent read its public page, and some features were added after seeing it: call notes, Compare, the preview, Defer, the buyer, window and slot filters, the No access status and the check on vague actions. None of its code was copied. A score was left out on purpose.
+**Another submission.** After the first version was finished, the owner noticed another public submission for the same exercise. The agent read its public page, and some features were added after seeing it: call notes, Compare, the preview, Defer, the buyer, window and slot filters, the No access status and the check on vague actions. None of its code was copied. A score was left out on purpose.
 
 **What the agent reviews found.** Reviews of the design, requirements and plan found contradictions before any code was written, for example a conflict retry that would have undone another person's change. The first deployment failed because server imports lacked `.js` extensions. A final read of the code found a Reset that could deadlock with a save, a reason that explained nothing for the first prospect in a group, and plan slots that did not show their next action. Each fix has a test that failed first, except the import fix, whose guard test was added with it.
 
-**Owner decisions.** _To be completed by the owner._
+**Owner decisions.** The agent offered options with trade-offs, and I chose:
 
-**Owner checks.** _To be completed by the owner._
+- **Unknowns compete for a slot.** Finding out who signs can be worth one of today's three. I decided against a held slot, against a neutral middle value, which is close to a made-up fact, and against parking unknowns in a list.
+- **Cedar over Fern.** I chose three named lanes over the other two methods I was offered, knowing what it does here: Fern decides in 14 days, yet its budget is unconfirmed, so it sits behind Cedar's larger open question. The manager can disagree and record why.
+- **No score,** and I kept it that way after seeing a submission that has one.
+- **The rules suggest, a person decides.** Facts, judgment and rule output stay apart, and nobody edits the rule output.
+- **An action goes out of date when the lane or the question changes,** so finished work cannot count as today's next action.
+- **A database behind an API** rather than browser storage, with a basic login to keep strangers out, designed for one reviewer.
+- **Kept small.** I asked for less engineering and more pre-built software, and left adding prospects out because the brief does not ask for it.
+- **Interface.** I turned down the first table, a lane board and the Mantine components, and settled on one split view with shadcn/ui, 20% smaller than first built.
+- **AI only suggests.** I first put AI last, if time was left. After seeing the other submission I asked for call notes, using the OpenAI SDK. No rule or check uses a model.
+
+**Owner checks.** I logged in to the live site and saw the six prospects, ran the app locally through several rounds and sent back what did not work, and brought in a review of the deployed app. That review found three defects, now fixed with tests: the list and the open form disagreed, drafts were lost when switching prospects, and a confirmed plan could get stuck. I did not run the Cedar walkthrough by hand: the agent ran it on the live site, as the checklist above says.
 
 ## Limitations
 

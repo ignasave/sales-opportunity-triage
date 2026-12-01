@@ -28,7 +28,7 @@ test('shows the queue, saves a fact on Cedar and keeps it after a reload', async
   const buyer = page
     .getByRole('form', { name: 'Record update' })
     .getByRole('group', { name: 'Buyer' });
-  await buyer.getByRole('button', { name: 'Record: Buyer' }).click();
+  await buyer.getByRole('button', { name: /^(Record|Revise): Buyer/ }).click();
   await buyer.getByLabel('Status').selectOption('Confirmed');
   await buyer.getByLabel('As stated').fill('Buyer confirmed');
   await buyer.getByLabel('Source note').fill(note);
