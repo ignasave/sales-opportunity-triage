@@ -171,4 +171,3 @@ Run on the public URL by the agent, with a script in Chromium, on 2026-12-01. Ro
 - Record hours per opportunity, so the proposed metric can be computed.
 - Limit login attempts, and add a logout.
 - A workspace per reviewer, so visitors do not see each other's changes.
-- Test with a screen reader, and in Safari and Firefox.
