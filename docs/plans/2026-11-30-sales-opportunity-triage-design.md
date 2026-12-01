@@ -43,7 +43,6 @@ Fern's budget ok**  1 Birch    2 Fern     3 Delta            │ Cedar, Elm │ 
 ```
 <sub>* Buyer confirmed, decision in 21 days, fit revised to strong with a reason. ** From the start, without the Cedar change.</sub>
 
-
 **The question shown on Qualify** is the first that applies. A missing date and an unconfirmed buyer combine into "Who signs, by when?"
 1. Special request unclear: "Can we support it?"
 2. Decision window missing: "When will they decide?"
@@ -191,8 +190,6 @@ We test hardest where a mistake would mislead a manager or lose their work.
 **Deployed check.** A Playwright smoke run against the public URL covers login, save, reload and a refused login, and ends with Reset. A short manual checklist in the README records date, result and who ran it. Your personal checks stay blank until **you** run them, because the submission asks for yours.
 
 **AI record.** A README section lists what the agent produced, what you decided or changed, and what you verified.
-
-**Left untested, and stated:** screen readers with real users, load, Safari and Firefox unless run, and database failover.
 
 **Recording.** A 2–3 minute walkthrough. I can capture the browser automatically, and narration would be yours.
 
