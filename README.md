@@ -3,6 +3,7 @@
 A small web app for a sales manager who can work three inbound opportunities today. Fixed rules suggest three with reasons that can be inspected. The manager confirms or replaces them, and a rep records what was learned and a concrete next action.
 
 - **Prototype:** https://sales-opportunity-triage-one.vercel.app
+- **Video walkthrough (7:56):** https://youtu.be/PeKD36Wyhr0, recorded on a local copy
 - **Demo login:** in the private submission notes, never in this repository
 - **The exercise, in our words:** [docs/challenge.md](docs/challenge.md)
 
