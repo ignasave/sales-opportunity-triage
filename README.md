@@ -158,7 +158,7 @@ Run on the public URL by the agent, with a script in Chromium, on 2026-12-01. Ro
 
 ## Limitations
 
-- **Call notes** leave the app: pasting one sends it to OpenAI. Use fictional notes only. Calls are not limited beyond the login.
+- **Call notes** leave the app: pasting one sends it to OpenAI. Use fictional notes only. The key has its own project with a $5 monthly limit. Beyond that, calls are not limited per visitor.
 - **Shared data.** Everyone with the login sees and changes the same prospects.
 - **Login guesses are not limited**, so the password must be long and random. There is no logout: close the browser.
 - **Reset starts a new sample day** from the browser's date and clears the plan and the history, for everyone.
@@ -168,6 +168,31 @@ Run on the public URL by the agent, with a script in Chromium, on 2026-12-01. Ro
 
 ## Next steps
 
-- Record hours per opportunity, so the proposed metric can be computed.
-- Limit login attempts, and add a logout.
-- A workspace per reviewer, so visitors do not see each other's changes.
+In this order. The first two decide whether the tool is worth building on.
+
+1. **Watch real use.** Two weeks with one manager and two reps: where they swap a suggestion, and the reason they give. Those reasons say which rule is wrong.
+2. **Measure the metric.** Record the hours spent per opportunity, so qualified conversations per sales hour can be computed against a baseline.
+3. **Add and import prospects.** Start with a spreadsheet import, because that is what the team has today. A CRM sync comes later.
+4. **Show due follow-ups** on the day they fall, so a next action does not end when it is saved.
+5. **Let a manager edit the rules** that are numbers today, such as the 30 days and the three slots, with a preview of what would move and an entry in the history.
+
+## How the system design would improve
+
+The design fits one team, six prospects and a demo login. This is what would change, and what would make it worth doing.
+
+| Today                                                                         | Where it stops working                                                                    | Improvement                                                                                                                                                                            |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| One shared login, and the role is chosen in the browser                       | More than one real user: the history cannot prove who did what                            | Sign-in through an identity provider, with the person and role taken from the session and checked on the server                                                                        |
+| One workspace for everyone                                                    | Two teams, or two reviewers at once                                                       | A workspace id on every table, enforced by row-level security in Postgres                                                                                                              |
+| Every save updates the single workspace row and its revision                  | Many people saving at once queue behind each other, and any save makes a plan out of date | Lock only the prospect and keep a revision per plan, so a plan is refused only when one of its own facts changed                                                                       |
+| Every read loads the whole history, and loads and ranks all prospects         | Thousands of prospects                                                                    | Page the history, filter in the database, and keep the lane and order as a copy that is rebuilt on a change. The rules stay the source, and a copy names the rule version it came from |
+| Facts are one JSON column                                                     | Reports across prospects, or asking what was known on a past date                         | One row per fact, with who recorded it, its source and from when it held                                                                                                               |
+| The rules have no version                                                     | A rule changes, and an old plan no longer explains itself                                 | A version on the rule set, stored with every plan. Old plans can be replayed, and a new version compared with past choices before it is used                                           |
+| The history is written in the same transaction, and Reset clears it           | An audit, or another system that needs the changes                                        | An append-only log kept apart, and an outbox table that feeds reminders and a CRM. A failed delivery is retried and cannot undo a save                                                 |
+| A call note is read inside the request, up to 45 seconds a call and one retry | Slow answers, retries and cost                                                            | A queue with a job per note, a limit per person, and stored results by note, so the same note is not paid for twice                                                                    |
+| The model's answers were tried by hand                                        | A new model or prompt                                                                     | A fixed set of labeled notes that runs before each change and blocks a drop in accuracy. A person still accepts each fact                                                              |
+| Errors are seen when someone reports them                                     | Anyone depends on it                                                                      | Request ids, error tracking, and alerts on failed saves, 409 rates and model spend                                                                                                     |
+
+**What I would keep:** the rules as pure functions, the server as the only place that evaluates them, reasons computed from facts, and a person accepting what a model suggests. Each change above can be made behind those without touching them.
+
+**What I would not do yet:** split this into services, or add a cache or event bus. One app and one Postgres database cover a team this size, and each of those adds ways to show a manager an outdated queue.
