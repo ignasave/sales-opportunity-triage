@@ -106,7 +106,7 @@ Run on 2026-11-30, on macOS with Chromium.
 
 | Command                 | What it covers                                                                                                | Result            |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------- |
-| `pnpm verify`           | Lint, typecheck and unit tests: lanes, questions, order, the 30 and 31 day boundary, drafts, readiness, texts | 313 of 313 passed |
+| `pnpm verify`           | Lint, typecheck and unit tests: lanes, questions, order, the 30 and 31 day boundary, drafts, readiness, texts | 314 of 314 passed |
 | `pnpm test:integration` | The API against Postgres: login on every route, all-or-nothing updates, conflicts, plan, history, Reset       | 83 of 83 passed   |
 | `pnpm test:e2e`         | The Cedar walkthrough, queue and filters, prospect page, update form, plan, keyboard-only update, axe scan    | 53 of 53 passed   |
 | `pnpm smoke`            | The deployed app: refused login, queue, save and reload, Reset                                                | 3 of 3 passed     |

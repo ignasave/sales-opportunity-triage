@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, openProspect, test } from './fixtures';
+import { expect, openProspect, row, test } from './fixtures';
 
 const panel = (page: Page) => page.getByRole('region', { name: 'Draft from a call note' });
 const group = (page: Page, name: string) =>
@@ -50,6 +50,7 @@ test('puts an accepted fact in the form with its quote, and saves nothing by its
   expect(cedar.facts.decision_maker.status).toBe('not_asked');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Observed' })).toContainText('Ana Ruiz');
+  await expect(row(page, 'Cedar')).not.toContainText('Unsaved draft');
 });
 
 test('keeps the note when the model fails', async ({ page }) => {

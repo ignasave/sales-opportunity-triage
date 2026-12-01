@@ -55,7 +55,12 @@ test('the workspace has no serious or critical axe violation', async ({ page }) 
   await expect(page.getByRole('navigation', { name: 'Prospects' })).toBeVisible();
   expect(await blocking(page)).toEqual([]);
   await page.getByRole('button', { name: 'How this works' }).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  // Text is faint while the dialog fades in, so the scan waits until it has.
+  await dialog.evaluate((element) =>
+    Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished)),
+  );
   expect(await blocking(page)).toEqual([]);
 });
 

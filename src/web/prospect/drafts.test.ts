@@ -28,4 +28,9 @@ describe('isUnsaved', () => {
     expect(isUnsaved({ note: { ...EMPTY_NOTE, text: '  ' } })).toBe(false);
     expect(isUnsaved(undefined)).toBe(false);
   });
+  it('is false for a note whose facts were put in the form, once the form is saved', () => {
+    const used = { ...note, accepted: ['budget'] };
+    expect(isUnsaved({ form, note: used })).toBe(true);
+    expect(isUnsaved({ note: used })).toBe(false);
+  });
 });

@@ -25,5 +25,6 @@ export const withDraft = (drafts: Drafts, id: string, change: Unsaved): Drafts =
   return Object.fromEntries(next.form || next.note ? [...others, [id, next]] : others);
 };
 
+/** A note counts until facts from it are in the form, which then counts until it is saved. */
 export const isUnsaved = (draft: Unsaved | undefined): boolean =>
-  Boolean(draft?.form || draft?.note?.text.trim());
+  Boolean(draft?.form || (draft?.note?.text.trim() && draft.note.accepted.length === 0));
