@@ -3,6 +3,7 @@ import { MIN_TEXT_LENGTH, factsSchema, type UpdateInput } from '../contracts/sch
 import type { Facts } from '../contracts/types/fact.js';
 import type { NextAction, Prospect } from '../contracts/types/prospect.js';
 import { classify } from './classify.js';
+import { isVague } from './vague.js';
 
 const refuse = (code: string, details: Record<string, unknown> = {}) => ({
   ok: false as const,
@@ -38,6 +39,12 @@ export function applyUpdate(
   for (const key of Object.keys(input.facts ?? {}) as (keyof Facts)[]) {
     const { status, value, sourceNote } = prospect.facts[key];
     const next = parsed.data[key];
+    // Taking back a confirmed fact needs its own reason, not the note that confirmed it (D60).
+    const reason = next.sourceNote?.trim() ?? '';
+    const takenBack = status === 'known' && next.status !== 'known';
+    if (takenBack && (reason.length < MIN_TEXT_LENGTH || reason === sourceNote?.trim())) {
+      return refuse('REASON_REQUIRED', { field: `facts.${key}.sourceNote` });
+    }
     // A fact sent again with the same content keeps its first record.
     if (!same([status, value, sourceNote], [next.status, next.value, next.sourceNote])) {
       Object.assign(facts, { [key]: next });
@@ -68,6 +75,7 @@ export function applyUpdate(
       return refuse('INCOMPLETE_ACTION', { missing });
     }
     if (text.length < MIN_TEXT_LENGTH) return refuse('INVALID_ACTION', { field: 'text' });
+    if (isVague(text)) return refuse('VAGUE_ACTION', { field: 'text' });
     if (!parseCalendarDate(followUpDate) || compareCalendarDates(followUpDate, sampleDay) < 0) {
       return refuse('INVALID_DATE', { field: 'followUpDate' });
     }

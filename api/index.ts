@@ -2,11 +2,17 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { buildApp } from '../src/server/app.js';
 import { readConfig } from '../src/server/config.js';
 import { createDb } from '../src/server/db/client.js';
+import { createOpenAiNoteModel } from '../src/server/notes/openai.js';
 
 /** Built once per function instance. A missing variable rejects here, so no request is served. */
 const ready = (async () => {
   const config = readConfig(process.env);
-  const app = await buildApp({ ...config, db: createDb(config.databaseUrl) });
+  const app = await buildApp({
+    db: createDb(config.databaseUrl),
+    demoUser: config.demoUser,
+    demoPassword: config.demoPassword,
+    noteModel: config.openAiApiKey ? createOpenAiNoteModel(config.openAiApiKey) : null,
+  });
   await app.ready();
   return app;
 })();

@@ -3,6 +3,7 @@ import { updateInputSchema, type UpdateInput } from '../contracts/schemas.js';
 import type { Prospect } from '../contracts/types/prospect.js';
 import { seedProspects } from '../server/seed-data.js';
 import { applyUpdate } from './apply-update.js';
+import { classify } from './classify.js';
 
 const SAMPLE_DAY = '2026-11-30';
 const NOW = '2026-11-30T15:00:00.000Z';
@@ -219,5 +220,44 @@ describe('applyUpdate: facts', () => {
     const next = saved({ facts: { decision_maker: buyer } });
     expect(refusal({ facts: { decision_maker: buyer } }, next)).toEqual(['NO_CHANGE', {}]);
     expect(refusal({ facts: { decision_maker: buyer }, action: {} })).not.toBe('saved');
+  });
+});
+
+describe('applyUpdate: no buyer access, taking back a fact, vague actions', () => {
+  const noAccess = { status: 'no_access', sourceNote: 'They refused to name who signs' } as const;
+  const missing = { status: 'known_missing' } as const;
+
+  it('holds a prospect whose buyer cannot be reached, only with a source note', () => {
+    const held = saved({ facts: { decision_maker: noAccess } });
+    expect(classify(held)).toMatchObject({
+      lane: 'hold',
+      reasons: [{ code: 'hold.no_buyer_access', params: {} }],
+    });
+    expect(refusal({ facts: { decision_maker: { status: 'no_access' } } })).toEqual([
+      'INVALID_FACT',
+      { fact: 'decision_maker' },
+    ]);
+    expect(refusal({ facts: { budget: noAccess } })).toEqual(['INVALID_FACT', { fact: 'budget' }]);
+  });
+
+  it('needs a new reason to take back a confirmed fact', () => {
+    const confirmed = saved({ facts: { decision_maker: buyer } });
+    const take = (sourceNote?: string) =>
+      refusal({ facts: { decision_maker: { ...missing, sourceNote } } }, confirmed);
+    const refused = ['REASON_REQUIRED', { field: 'facts.decision_maker.sourceNote' }];
+    expect(take()).toEqual(refused);
+    expect(take('Call on Monday')).toEqual(refused);
+    expect(take('Ana left the company')).toBe('saved');
+  });
+
+  it('needs no reason when the fact was never confirmed', () => {
+    expect(refusal({ facts: { budget: missing } })).toBe('saved');
+  });
+
+  it('refuses an action that names nothing specific', () => {
+    expect(refusal({ action: { ...draft, text: 'Follow up with them' } })).toEqual([
+      'VAGUE_ACTION',
+      { field: 'text' },
+    ]);
   });
 });

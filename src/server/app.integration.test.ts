@@ -42,6 +42,7 @@ describe('readConfig', () => {
 
   it('reads the three variables', () => {
     expect(readConfig(env)).toEqual({
+      openAiApiKey: null,
       databaseUrl: 'postgres://db',
       demoUser: 'test-user',
       demoPassword: 'test-pw',

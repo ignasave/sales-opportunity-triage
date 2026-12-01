@@ -1,5 +1,7 @@
 import type { PlanInput, UpdateInput } from '../contracts/schemas';
 import type { Lane } from '../contracts/types/evaluation';
+import type { Reason } from '../contracts/types/evaluation';
+import type { NoteResult } from '../contracts/types/note';
 import type { WorkspaceView } from '../contracts/types/workspace';
 
 /** A response the server refused, with its stable code. A network failure is any other error. */
@@ -41,13 +43,23 @@ export const workspaceQuery = { queryKey: ['workspace'], queryFn: getWorkspace }
 export const resetWorkspace = (sampleDay: string) =>
   call<WorkspaceView>('/api/reset', 'POST', { sampleDay });
 
+type BeforeAfter = Record<'before' | 'after', { lane: Lane | null; position: number | null }>;
+
 /** Saves one update. The answer holds the lane and queue position before and after it. */
 export const saveUpdate = (id: string, input: UpdateInput) =>
-  call<Record<'before' | 'after', { lane: Lane | null; position: number | null }>>(
-    `/api/prospects/${id}/updates`,
-    'POST',
-    input,
+  call<BeforeAfter>(`/api/prospects/${id}/updates`, 'POST', input);
+
+/** What saving would change. The server evaluates the rules and writes nothing. */
+export const previewUpdate = (id: string, input: UpdateInput) =>
+  call<BeforeAfter>(`/api/prospects/${id}/preview`, 'POST', input);
+
+export const compareProspects = (ids: string[]) =>
+  call<{ steps: { ahead: string; behind: string; reason: Reason }[] }>(
+    `/api/compare?ids=${ids.map(encodeURIComponent).join(',')}`,
   );
+
+export const readNote = (id: string, note: string) =>
+  call<NoteResult>(`/api/prospects/${id}/note`, 'POST', { note });
 
 /** Records the manager's choice. A revision older than the stored one is refused with a 409. */
 export const confirmPlan = (input: PlanInput) => call<unknown>('/api/plan', 'PUT', input);

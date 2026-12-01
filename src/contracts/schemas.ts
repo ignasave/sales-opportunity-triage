@@ -33,6 +33,14 @@ export function factSchema<V extends z.ZodType>(value: V) {
   ]);
 }
 
+const noAccessSchema = z.strictObject({
+  status: z.literal('no_access'),
+  value: z.null(),
+  sourceNote: filledText,
+  recordedBy: recorder,
+  recordedAt: z.string(),
+});
+
 export const decisionWindowSchema = z.strictObject({
   days: z.number().int().min(0).max(730),
   asStated: filledText,
@@ -44,7 +52,7 @@ export const specialRequestSchema = z.strictObject({
 });
 
 export const factsSchema = z.strictObject({
-  decision_maker: factSchema(filledText),
+  decision_maker: z.union([factSchema(filledText), noAccessSchema]),
   budget: factSchema(filledText),
   decision_window: factSchema(decisionWindowSchema),
   special_request: factSchema(specialRequestSchema),
@@ -86,7 +94,7 @@ const roleSchema = z.enum(['manager', 'rep']);
 
 /** What a rep sends for one fact. The rules check that only `known` carries a value. */
 const factInputSchema = z.strictObject({
-  status: z.enum(['known', 'known_missing', 'not_asked']),
+  status: z.enum(['known', 'known_missing', 'not_asked', 'no_access']),
   value: z.unknown().optional(),
   sourceNote: z.string().nullish(),
 });
@@ -128,3 +136,14 @@ export const planInputSchema = z.strictObject({
 });
 
 export type PlanInput = z.infer<typeof planInputSchema>;
+
+/** Longest call note sent to the model. */
+export const MAX_NOTE_LENGTH = 2000;
+export const noteInputSchema = z.strictObject({
+  note: z.string().trim().min(MIN_TEXT_LENGTH).max(MAX_NOTE_LENGTH),
+});
+export const compareInputSchema = z
+  .array(filledText)
+  .min(2)
+  .max(3)
+  .refine((ids) => new Set(ids).size === ids.length);

@@ -110,7 +110,7 @@ describe('factText and actionText', () => {
     const action = { text: 'Call Ana about terms.', owner: 'rep_1', followUpDate: '2026-12-03' };
     expect(
       actionText({ ...action, savedForLane: 'qualify', savedForQuestion: null } as never),
-    ).toBe('Call Ana about terms. · Owner: Rep 1 · Follow-up: 2026-12-03');
+    ).toBe('Call Ana about terms. · Owner: Noor (Rep 1) · Follow-up: 2026-12-03');
     expect(actionText(null)).toBe('No next action has been recorded yet.');
   });
 });

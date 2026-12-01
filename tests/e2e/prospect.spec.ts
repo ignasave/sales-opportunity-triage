@@ -1,19 +1,21 @@
-import { expect, test } from './fixtures';
+import { expect, openEditors, openHistory, row, rows, test } from './fixtures';
 
 const facts = (page: import('@playwright/test').Page) =>
-  page.getByRole('region', { name: 'Observed' }).getByRole('rowheader');
+  page.getByRole('region', { name: 'Observed' }).getByRole('group');
 
 test('opens Cedar by its address with facts, judgment and rule output apart', async ({ page }) => {
   await page.goto('/prospects/cedar');
-  await expect(page.getByRole('heading', { name: 'Cedar' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Cedar', level: 2 })).toBeVisible();
 
   const observed = page.getByRole('region', { name: 'Observed' });
-  await expect(facts(page)).toHaveText(['Buyer', 'Budget', 'Decision window', 'Special request']);
-  await expect(observed.getByRole('cell', { name: 'Not asked' })).toHaveCount(4);
+  await expect(facts(page)).toHaveCount(4);
+  expect(
+    await facts(page).evaluateAll((all) => all.map((one) => one.getAttribute('aria-label'))),
+  ).toEqual(['Buyer', 'Budget', 'Decision window', 'Special request']);
+  await expect(observed.getByText('Not asked', { exact: true })).toHaveCount(4);
 
   const judgment = page.getByRole('region', { name: 'Judgment' });
   await expect(judgment).toContainText('Fit: Apparent');
-  await expect(judgment).toContainText("a person's judgment");
 
   const output = page.getByRole('region', { name: 'Rule output' });
   await expect(output).toContainText('not a prediction');
@@ -23,16 +25,19 @@ test('opens Cedar by its address with facts, judgment and rule output apart', as
   await expect(output).toContainText('record the facts named as open, or revise the fit');
 
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Cedar' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Cedar', level: 2 })).toBeVisible();
   await expect(output).toContainText('Lane: Qualify');
 });
 
 test('lists unknown facts first, with source notes and "also ask" on Birch', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('table').getByRole('link', { name: 'Birch' }).click();
+  await row(page, 'Birch').click();
   await expect(page).toHaveURL(/\/prospects\/birch$/);
-  await expect(facts(page)).toHaveText(['Budget', 'Special request', 'Buyer', 'Decision window']);
-  const window = page.getByRole('row').filter({ hasText: 'Decision window' });
+  await expect(facts(page)).toHaveCount(4);
+  expect(
+    await facts(page).evaluateAll((all) => all.map((one) => one.getAttribute('aria-label'))),
+  ).toEqual(['Budget', 'Special request', 'Buyer', 'Decision window']);
+  const window = page.getByRole('form').getByRole('group', { name: 'Decision window' });
   await expect(window).toContainText(
     '"wants to decide within 14 days" (14 days from the sample day)',
   );
@@ -47,14 +52,16 @@ test('shows the disqualifiers and why not on Alder', async ({ page }) => {
   await expect(output).toContainText('Hold: the fit is judged poor.');
   await expect(output).toContainText('"regulated workflow" is not supported');
   await expect(output).toContainText('a prospect on Hold is never suggested');
-  await expect(output).toContainText('To lift the hold, revise the fit or the special request.');
+  await expect(output).toContainText(
+    'To lift the hold, revise the fit, the special request or the buyer.',
+  );
 });
 
 test('says so when the prospect does not exist, with a way back', async ({ page }) => {
   await page.goto('/prospects/nobody');
   await expect(page.getByText('There is no prospect "nobody".')).toBeVisible();
   await page.getByRole('link', { name: 'Back to the queue' }).click();
-  await expect(page.getByRole('table').getByRole('link')).toHaveCount(6);
+  await expect(rows(page)).toHaveCount(6);
 });
 
 test('lists the updates and plans with role, time and before and after', async ({
@@ -63,6 +70,7 @@ test('lists the updates and plans with role, time and before and after', async (
 }) => {
   await page.goto('/prospects/cedar');
   const history = page.getByRole('region', { name: 'History' });
+  await openHistory(page);
   await expect(history).toContainText('Nothing has been recorded yet.');
 
   const { revision, prospects } = await (await request.get('/api/workspace')).json();
@@ -75,6 +83,7 @@ test('lists the updates and plans with role, time and before and after', async (
   expect((await request.put('/api/plan', { data: plan })).status()).toBe(200);
 
   await page.reload();
+  await openHistory(page);
   const entries = history.getByRole('listitem');
   await expect(entries.nth(0)).toContainText(
     /Plan confirmed · Manager · \w{3} \d+, \d{4} \d\d:\d\d/,
@@ -86,6 +95,7 @@ test('lists the updates and plans with role, time and before and after', async (
     'Question to answer: Who signs, by when? → When will they decide?',
   );
   await page.goto('/prospects/birch');
+  await openHistory(page);
   await expect(history.getByRole('listitem')).toHaveCount(1); // the plan only
 });
 
@@ -93,6 +103,7 @@ test('offers one form with a visible label on every input', async ({ page }) => 
   await page.goto('/prospects/cedar');
   const form = page.getByRole('form', { name: 'Record update' });
   const group = (name: string) => form.getByRole('group', { name });
+  await openEditors(page);
   for (const fact of ['Buyer', 'Budget', 'Decision window', 'Special request']) {
     await expect(group(fact).getByLabel('Status')).toHaveValue('not_asked');
     // A fact has no value field until it is confirmed.
@@ -120,9 +131,8 @@ test('offers one form with a visible label on every input', async ({ page }) => 
 
 test('labels the Manager and Rep switch as a simulation', async ({ page }) => {
   await page.goto('/');
-  const roles = page.getByRole('radiogroup', { name: 'Acting as' });
-  await expect(page.getByText('simulated, no permissions')).toBeVisible();
-  await expect(roles.getByRole('radio', { name: 'Manager' })).toBeChecked();
-  await roles.getByText('Rep', { exact: true }).click();
-  await expect(roles.getByRole('radio', { name: 'Rep' })).toBeChecked();
+  const role = page.getByLabel('Acting as');
+  await expect(role.locator('option')).toHaveText(['Manager (simulated)', 'Rep (simulated)']);
+  await role.selectOption('Rep (simulated)');
+  await expect(role).toHaveValue('rep');
 });

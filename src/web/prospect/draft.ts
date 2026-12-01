@@ -1,10 +1,11 @@
 import type { UpdateInput } from '../../contracts/schemas';
-import type { Fact, FactKey, FactStatus, RequestSupport, Role } from '../../contracts/types/fact';
+import type { FactKey, FactStatus, RequestSupport, Role } from '../../contracts/types/fact';
+import type { NoteClaim } from '../../contracts/types/note';
 import type { OwnerId, Prospect } from '../../contracts/types/prospect';
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-const field = (fact: Fact<unknown>) => ({
-  status: fact.status as FactStatus,
+const field = (fact: { status: FactStatus; sourceNote: string | null }) => ({
+  status: fact.status,
   sourceNote: fact.sourceNote ?? '',
 });
 
@@ -44,9 +45,12 @@ export const toDraft = (prospect: Prospect): Draft => ({
   values: valuesOf(prospect),
 });
 
-/** One fact as the server takes it: only a known fact carries a value and a source note. */
+/** One fact as the server takes it: only a known fact carries a value. */
 const factInput = (fact: Draft['values']['facts'][FactKey]) => {
-  if (fact.status !== 'known') return { status: fact.status };
+  if (fact.status !== 'known') {
+    const { status, sourceNote } = fact;
+    return sourceNote.trim() ? { status, sourceNote } : { status };
+  }
   const value =
     'days' in fact
       ? { days: fact.days === '' ? null : fact.days, asStated: fact.asStated }
@@ -92,3 +96,15 @@ export const toUpdateInput = (draft: Draft, latest: Prospect, role: Role): Updat
 
 export const isDirty = (draft: Draft): boolean =>
   Object.keys(toUpdateInput(draft, draft.baseline, 'rep')).length > 2;
+
+/** A fact's form fields from an accepted suggestion. The quote becomes its source note. */
+export const claimValues = (claim: NoteClaim) => {
+  const shared = { status: claim.status, sourceNote: claim.quote };
+  if (claim.status !== 'known') return shared;
+  if (claim.key === 'decision_window') {
+    return { ...shared, days: claim.days, asStated: claim.quote };
+  }
+  return claim.key === 'special_request'
+    ? { ...shared, text: claim.text, support: claim.support }
+    : { ...shared, value: claim.value };
+};

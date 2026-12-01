@@ -1,4 +1,3 @@
-import { List, Paper, Text, Title } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import { format, parseISO } from 'date-fns';
 import { useTranslation } from 'react-i18next';
@@ -51,29 +50,30 @@ export function History({ prospectId }: { prospectId: string }) {
   ];
 
   return (
-    <Paper component="section" aria-label={t('history.title')} withBorder p="md">
-      <Title order={3}>{t('history.title')}</Title>
-      <Text size="sm">{t('history.help')}</Text>
-      {entries.length === 0 && <Text>{t('history.none')}</Text>}
-      <List listStyleType="none">
-        {entries.map((entry) => {
-          const before = describe(entry.before as Snapshot | null);
-          return (
-            <List.Item key={entry.id} mt="sm">
-              <Text fw={600}>
-                {t(`history.${entry.kind}`)} · {t(`role.${entry.role}`)} ·{' '}
-                {format(parseISO(entry.at), 'MMM d, yyyy HH:mm')}
-              </Text>
-              {describe(entry.after as Snapshot | null).map(([label, after], index) => {
-                const change = { label, before: before[index]?.[1], after };
-                return (
-                  after !== change.before && <Text key={label}>{t('history.change', change)}</Text>
-                );
-              })}
-            </List.Item>
-          );
-        })}
-      </List>
-    </Paper>
+    <section aria-label={t('history.title')} className="flex flex-col gap-3">
+      <p className="text-muted-foreground">{t('history.help')}</p>
+      {entries.length === 0 && <p>{t('history.none')}</p>}
+      {entries.length > 0 && (
+        <ul className="flex flex-col gap-4">
+          {entries.map((entry) => {
+            const before = describe(entry.before as Snapshot | null);
+            return (
+              <li key={entry.id} className="border-l-2 pl-3">
+                <p className="font-medium">
+                  {t(`history.${entry.kind}`)} · {t(`role.${entry.role}`)} ·{' '}
+                  {format(parseISO(entry.at), 'MMM d, yyyy HH:mm')}
+                </p>
+                {describe(entry.after as Snapshot | null).map(([label, after], index) => {
+                  const change = { label, before: before[index]?.[1], after };
+                  return (
+                    after !== change.before && <p key={label}>{t('history.change', change)}</p>
+                  );
+                })}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
   );
 }

@@ -19,6 +19,10 @@ export function decideLane({ fit, facts }: Pick<Prospect, 'fit' | 'facts'>): {
   if (request?.support === 'unsupported') {
     disqualifiers.push({ code: 'hold.unsupported_request', params: { request: request.text } });
   }
+  // Stated by the prospect or the rep. An unknown buyer never gets here (D59).
+  if (facts.decision_maker.status === 'no_access') {
+    disqualifiers.push({ code: 'hold.no_buyer_access', params: {} });
+  }
   if (disqualifiers.length > 0) return { lane: 'hold', reasons: disqualifiers, alsoAsk: [] };
 
   // `known` means confirmed. "Asked, not confirmed" is known_missing and cannot promote a deal.

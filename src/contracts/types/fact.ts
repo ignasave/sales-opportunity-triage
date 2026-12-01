@@ -1,5 +1,5 @@
 export type Role = 'manager' | 'rep';
-export type FactStatus = 'known' | 'known_missing' | 'not_asked';
+export type FactStatus = 'known' | 'known_missing' | 'not_asked' | 'no_access';
 export type RequestSupport = 'supported' | 'unsupported' | 'unclear';
 
 /** A value exists only when the status is `known`. An unknown never holds a placeholder. */
@@ -12,6 +12,15 @@ export type Fact<V> =
       recordedBy: Role | 'seed' | null;
       recordedAt: string | null;
     };
+
+/** A stated lack of access to the buyer. Unlike an unknown buyer, it is a fact (D59). */
+export interface NoAccess {
+  status: 'no_access';
+  value: null;
+  sourceNote: string;
+  recordedBy: Role | 'seed';
+  recordedAt: string;
+}
 
 export interface DecisionWindow {
   /** Whole days from the sample day. */
@@ -27,7 +36,7 @@ export interface SpecialRequest {
 
 /** For `decision_maker` and `budget`, `known` means confirmed, in the words as stated. */
 export interface Facts {
-  decision_maker: Fact<string>;
+  decision_maker: Fact<string> | NoAccess;
   budget: Fact<string>;
   decision_window: Fact<DecisionWindow>;
   special_request: Fact<SpecialRequest>;

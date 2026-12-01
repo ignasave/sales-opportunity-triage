@@ -3,6 +3,9 @@ import basicAuth from '@fastify/basic-auth';
 import Fastify from 'fastify';
 import type { Db } from './db/client.js';
 import { AppError, sendError } from './errors.js';
+import type { NoteModel } from './notes/graph.js';
+import { registerCompareRoute } from './routes/compare.js';
+import { registerNoteRoute } from './routes/note.js';
 import { registerPlanRoute } from './routes/plan.js';
 import { registerResetRoute } from './routes/reset.js';
 import { registerUpdatesRoute } from './routes/updates.js';
@@ -13,6 +16,8 @@ export interface AppOptions {
   db: Db;
   demoUser: string;
   demoPassword: string;
+  /** Absent when no model key is set. The rest of the app works without it. */
+  noteModel?: NoteModel | null;
 }
 
 /** Compares in constant time. Hashing first gives both sides the same length. */
@@ -21,7 +26,7 @@ function sameText(a: string, b: string): boolean {
   return timingSafeEqual(digest(a), digest(b));
 }
 
-export async function buildApp({ db, demoUser, demoPassword }: AppOptions) {
+export async function buildApp({ db, demoUser, demoPassword, noteModel = null }: AppOptions) {
   const app = Fastify();
   app.setErrorHandler(sendError);
   app.setNotFoundHandler(() => {
@@ -39,10 +44,12 @@ export async function buildApp({ db, demoUser, demoPassword }: AppOptions) {
   app.addHook('onRequest', app.basicAuth);
 
   const store = createStore(db);
-  registerWorkspaceRoute(app, store);
+  registerWorkspaceRoute(app, store, noteModel !== null);
   registerResetRoute(app, store);
   registerUpdatesRoute(app, store);
   registerPlanRoute(app, store);
+  registerCompareRoute(app, store);
+  registerNoteRoute(app, store, noteModel);
 
   return app;
 }

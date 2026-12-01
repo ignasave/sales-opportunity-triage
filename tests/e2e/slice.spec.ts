@@ -1,14 +1,14 @@
-import { expect, test } from './fixtures';
+import { expect, row, rows, test } from './fixtures';
 
 const names = ['Alder', 'Birch', 'Cedar', 'Delta', 'Elm', 'Fern'];
 
 test('lists the seeded prospects after login', async ({ page }) => {
   await page.goto('/');
   for (const name of names) {
-    await expect(page.getByRole('table').getByRole('link', { name })).toBeVisible();
+    await expect(row(page, name)).toBeVisible();
   }
-  await expect(page.getByRole('table').getByRole('link')).toHaveCount(names.length);
-  await expect(page.getByText(/Sample day/)).toBeVisible();
+  await expect(rows(page)).toHaveCount(names.length);
+  await expect(page.getByText(/, sample day$/)).toBeVisible();
 });
 
 test('Reset raises the revision, and it is still shown after a reload', async ({ page }) => {

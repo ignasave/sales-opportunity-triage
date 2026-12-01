@@ -1,22 +1,24 @@
 import type { Page } from '@playwright/test';
-import { expect, test, today } from './fixtures';
+import { expect, openEditors, row, rows, test, today } from './fixtures';
 
 // The README's Cedar walkthrough, step for step (D27). Change the two together.
 const group = (page: Page, name: string) =>
   page.getByRole('form', { name: 'Record update' }).getByRole('group', { name });
 const region = (page: Page, name: string) => page.getByRole('region', { name });
-const save = (page: Page) => page.getByRole('button', { name: 'Save update' }).click();
-const notice = (page: Page, text: string) => page.getByRole('alert').filter({ hasText: text });
+const save = (page: Page) => page.getByRole('button', { name: 'Save', exact: true }).click();
+const notice = (page: Page, text: string) =>
+  page.locator('[data-sonner-toast]').filter({ hasText: text });
 
 test('Cedar goes from an unknown buyer to Advance with a saved next action', async ({ page }) => {
   // 1. Open Cedar from the queue: Qualify, third, "Who signs, by when?".
   await page.goto('/');
-  const row = page.getByRole('table').getByRole('row').filter({ hasText: 'Cedar' });
-  await expect(row).toContainText('Qualify');
-  await expect(row).toContainText('Who signs, by when?');
-  await expect(row.getByRole('cell').nth(7)).toHaveText('3');
-  await row.getByRole('link', { name: 'Cedar' }).click();
+  await expect(row(page, 'Cedar')).toContainText('Qualify');
+  await expect(row(page, 'Cedar')).toContainText('Who signs, by when?');
+  await row(page, 'Cedar').click();
+  await expect(page.getByText('3rd in the queue')).toBeVisible();
   await expect(region(page, 'Rule output')).toContainText('Lane: Qualify');
+
+  await openEditors(page);
 
   // 2. Record the buyer as confirmed and the decision window as 21 days, each with a source note.
   const buyer = group(page, 'Buyer');
@@ -59,7 +61,7 @@ test('Cedar goes from an unknown buyer to Advance with a saved next action', asy
   );
 
   // 6. Record the next action with Rep 1 as owner and a follow-up date, and save.
-  await action.getByLabel('Owner').selectOption('Rep 1');
+  await action.getByLabel('Owner').selectOption('Noor (Rep 1)');
   await action.getByLabel('Follow-up date').fill(today());
   await save(page);
   await expect(region(page, 'Next action')).toContainText('Send the order form to the buyer');
@@ -80,31 +82,24 @@ test('Cedar goes from an unknown buyer to Advance with a saved next action', asy
   );
   await expect(output).toContainText('Also ask: Budget');
   await expect(region(page, 'Next action')).toContainText(
-    `Send the order form to the buyer · Owner: Rep 1 · Follow-up: ${today()}`,
+    `Send the order form to the buyer · Owner: Noor (Rep 1) · Follow-up: ${today()}`,
   );
   await expect(action.getByLabel('What happens next')).toHaveValue(
     'Send the order form to the buyer',
   );
 
-  // 8. Back in the queue, Cedar is second, and its slot in today's plan is ready.
-  await page.getByRole('link', { name: 'Back to the queue' }).click();
-  await expect(page.getByRole('table').getByRole('link')).toHaveText([
-    'Birch',
-    'Cedar',
-    'Delta',
-    'Fern',
-    'Elm',
-    'Alder',
-  ]);
-  const slot = region(page, "Today's plan").getByRole('listitem').filter({ hasText: 'Cedar' });
-  await expect(slot).toContainText('Suggested · Ready');
+  // 8. In the list, Cedar is second, and its slot in today's plan is ready.
+  await expect(rows(page)).toContainText(['Birch', 'Cedar', 'Delta', 'Fern', 'Elm', 'Alder']);
+  await expect(region(page, "Today's plan").getByRole('link').nth(1)).toContainText(
+    'Ready: Noor (Rep 1)',
+  );
 });
 
 test('a filter with no matches names the filters and can be cleared', async ({ page }) => {
   await page.goto('/');
-  await page.getByLabel('Lane').selectOption('Hold');
-  await page.getByLabel('Fit').selectOption('Strong');
+  await page.getByRole('combobox', { name: 'Lane', exact: true }).selectOption('Hold');
+  await page.getByRole('combobox', { name: 'Fit', exact: true }).selectOption('Strong');
   await expect(page.getByText('No prospects match: lane is Hold, fit is Strong.')).toBeVisible();
   await page.getByRole('button', { name: 'Clear filters' }).click();
-  await expect(page.getByRole('table').getByRole('link')).toHaveCount(6);
+  await expect(rows(page)).toHaveCount(6);
 });

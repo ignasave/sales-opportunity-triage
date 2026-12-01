@@ -1,5 +1,5 @@
 import type { Reason } from '../contracts/types/evaluation';
-import type { Fact, Facts } from '../contracts/types/fact';
+import type { Facts, FactStatus } from '../contracts/types/fact';
 import type { NextAction } from '../contracts/types/prospect';
 import i18n from './i18n';
 
@@ -20,7 +20,7 @@ export const reasonText = (reason: Reason): string =>
 export const questionText = (code: string | null): string =>
   lookup(`question.${code ?? 'none'}`, {}, i18n.t('question.none'));
 
-export const factStatusText = (fact: Fact<unknown> | null | undefined): string =>
+export const factStatusText = (fact: { status: FactStatus } | null | undefined): string =>
   i18n.t(`factStatus.${fact?.status ?? 'not_asked'}`);
 
 /** The words as stated when the window is known. Never a date or a number when it is not. */

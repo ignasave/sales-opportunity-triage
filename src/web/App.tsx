@@ -1,14 +1,26 @@
-import { Alert, Button, Container, Group, Loader, Modal, Text, Title } from '@mantine/core';
-import { notifications } from '@mantine/notifications';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { format, parseISO } from 'date-fns';
+import { RotateCcw } from 'lucide-react';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { Route, Routes, useNavigate } from 'react-router-dom';
+import type { WorkspaceView } from '../contracts/types/workspace';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Skeleton } from '@/components/ui/skeleton';
 import { RoleSwitch } from './RoleSwitch';
 import { ApiError, resetWorkspace, workspaceQuery } from './api';
 import { ProspectPage } from './prospect/ProspectPage';
-import { QueuePage } from './queue/QueuePage';
+import { HowThisWorks } from './queue/HowThisWorks';
 
 const dayText = (day: string) => format(parseISO(day), 'EEE MMM d');
 
@@ -18,76 +30,87 @@ export function App() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const workspace = useQuery(workspaceQuery);
+  // Raised by Reset, so no form keeps a value from before it.
+  const [epoch, setEpoch] = useState(0);
   const [confirming, setConfirming] = useState(false);
   const reset = useMutation({
     // Reset starts a new sample day from the browser's calendar date (FR-8).
     mutationFn: () => resetWorkspace(format(new Date(), 'yyyy-MM-dd')),
     onSuccess: (view) => {
-      queryClient.setQueryData(workspaceQuery.queryKey, view);
+      queryClient.setQueryData<WorkspaceView>(workspaceQuery.queryKey, (old) => ({
+        ...view,
+        aiAvailable: old?.aiAvailable,
+      }));
       setConfirming(false);
-      // Leaving the prospect page drops a form that still holds the old values.
+      setEpoch((count) => count + 1);
       navigate('/');
-      notifications.show({ message: t('app.resetDone', { day: dayText(view.sampleDay) }) });
+      toast(t('app.resetDone', { day: dayText(view.sampleDay) }));
     },
   });
 
+  const controls = workspace.data && (
+    <>
+      <RoleSwitch />
+      <HowThisWorks />
+      <Button variant="outline" onClick={() => setConfirming(true)}>
+        <RotateCcw aria-hidden /> {t('app.reset')}
+      </Button>
+      <span className="sr-only">
+        {t('app.revision')} <span data-testid="revision">{workspace.data.revision}</span>
+      </span>
+    </>
+  );
+
   return (
-    <Container size="xl" py="md">
-      <header>
-        <Title order={1}>{t('app.title')}</Title>
-        {workspace.data && (
-          <Group mb="md">
-            <Text>{t('app.sampleDay', { day: dayText(workspace.data.sampleDay) })}</Text>
-            <Text>
-              {t('app.revision')} <span data-testid="revision">{workspace.data.revision}</span>
-            </Text>
-            <Button variant="default" onClick={() => setConfirming(true)}>
-              {t('app.reset')}
+    <>
+      <Dialog open={confirming} onOpenChange={setConfirming}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t('app.resetTitle')}</DialogTitle>
+            <DialogDescription>{t('app.resetHelp')}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirming(false)}>
+              {t('app.cancel')}
             </Button>
-            <Modal
-              opened={confirming}
-              onClose={() => setConfirming(false)}
-              title={t('app.resetTitle')}
-              closeButtonProps={{ 'aria-label': t('app.close') }}
-            >
-              <Text>{t('app.resetHelp')}</Text>
-              <Group mt="md">
-                <Button loading={reset.isPending} onClick={() => reset.mutate()}>
-                  {t('app.resetConfirm')}
-                </Button>
-                <Button variant="default" onClick={() => setConfirming(false)}>
-                  {t('app.cancel')}
-                </Button>
-              </Group>
-            </Modal>
-            <RoleSwitch />
-          </Group>
-        )}
-      </header>
+            <Button disabled={reset.isPending} onClick={() => reset.mutate()}>
+              {t('app.resetConfirm')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       {workspace.isPending && (
-        <Group role="status">
-          <Loader size="sm" />
-          <Text>{t('app.loading')}</Text>
-        </Group>
+        <div role="status" className="grid gap-6 p-6 md:grid-cols-[290px_1fr]">
+          <Skeleton className="h-96 rounded-2xl" />
+          <div className="flex flex-col gap-4">
+            <p className="text-muted-foreground">{t('app.loading')}</p>
+            <Skeleton className="h-32 rounded-2xl" />
+            <Skeleton className="h-72 rounded-2xl" />
+          </div>
+        </div>
       )}
       {workspace.isError && (
-        <Alert variant="default" role="alert">
-          <Text>
-            {workspace.error instanceof ApiError && workspace.error.status === 401
-              ? t('app.loginNeeded')
-              : t('app.loadFailed')}
-          </Text>
-          <Button variant="default" mt="xs" onClick={() => workspace.refetch()}>
-            {t('app.tryAgain')}
-          </Button>
-        </Alert>
+        <div className="mx-auto max-w-xl p-6 pt-24">
+          <Alert>
+            <AlertDescription>
+              <p>
+                {workspace.error instanceof ApiError && workspace.error.status === 401
+                  ? t('app.loginNeeded')
+                  : t('app.loadFailed')}
+              </p>
+              <Button variant="outline" className="mt-3" onClick={() => workspace.refetch()}>
+                {t('app.tryAgain')}
+              </Button>
+            </AlertDescription>
+          </Alert>
+        </div>
       )}
       {workspace.data && (
-        <Routes>
-          <Route path="/" element={<QueuePage />} />
-          <Route path="/prospects/:id" element={<ProspectPage />} />
+        <Routes key={epoch}>
+          <Route path="/" element={<ProspectPage controls={controls} />} />
+          <Route path="/prospects/:id" element={<ProspectPage controls={controls} />} />
         </Routes>
       )}
-    </Container>
+    </>
   );
 }

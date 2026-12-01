@@ -21,11 +21,11 @@ Reps record **observed** facts. A person **judges** fit. Fixed rules compute the
 
 A fact is `Confirmed`, `Asked, not confirmed` or `Not asked`. Only a confirmed fact has a value. The first lane that matches wins:
 
-| Lane        | When                                                                               |
-| ----------- | ---------------------------------------------------------------------------------- |
-| **Hold**    | Poor fit, or a special request we do not support. Never suggested.                 |
-| **Advance** | Strong fit, a stated decision window, and the buyer _or_ the budget confirmed.     |
-| **Qualify** | Everything else, with the first open question named, such as "Who signs, by when?" |
+| Lane        | When                                                                                                |
+| ----------- | --------------------------------------------------------------------------------------------------- |
+| **Hold**    | Poor fit, an unsupported special request, or a stated lack of access to the buyer. Never suggested. |
+| **Advance** | Strong fit, a stated decision window, and the buyer _or_ the budget confirmed.                      |
+| **Qualify** | Everything else, with the first open question named, such as "Who signs, by when?"                  |
 
 The queue has four groups, and the three slots fill from the top:
 
@@ -38,7 +38,7 @@ With the six seeded prospects this gives Birch, Delta and Cedar, then Fern and E
 
 **Value versus fit, readiness and time to close.** Value only orders prospects inside a group. It never moves one into another group, so Alder's $120,000 stays on Hold and raising Cedar's value cannot make it Advance.
 
-**Unknowns.** An unknown buyer never causes Hold. An unknown decision date keeps a prospect on Qualify, and it is never treated as urgent or late. "Asked, not confirmed" does not count as confirmed, so recording "no budget yet" cannot promote a deal.
+**Unknowns.** An unknown buyer never causes Hold. Only "No access", recorded with what was said, does. An unknown decision date keeps a prospect on Qualify, and it is never treated as urgent or late. "Asked, not confirmed" does not count as confirmed, so recording "no budget yet" cannot promote a deal.
 
 **How to challenge a result.** Open the prospect and revise a fact or the fit, and the rules run again. Or replace a slot in today's plan with a written reason. A confirmed plan keeps a copy of its reasons and does not change when facts change later.
 
@@ -46,7 +46,7 @@ Every decision and assumption behind these rules, including the ones that could 
 
 ## Trade-off
 
-Three explainable lanes instead of a finer score. Fern decides in 14 days, but its budget is unconfirmed, so it sits behind Cedar's larger open question. A reviewer may disagree, and so may the manager: **Why not** shows the reason, and **Replace** records theirs.
+Three explainable lanes instead of a finer score. Fern decides in 14 days, but its budget is unconfirmed, so it sits behind Cedar's larger open question. A reviewer may disagree, and so may the manager: **Why it is here** shows the reason, and **Put in today** records theirs.
 
 ## Proposed metric
 
@@ -54,20 +54,20 @@ Three explainable lanes instead of a finer score. Fern decides in 14 days, but i
 
 ## Left out on purpose
 
-CRM sync, email, forecasting, ML or any AI feature, real permissions, multiple teams, analytics, adding or deleting prospects, a compare screen, logout and a limit on login attempts.
+A score, CRM sync, email, forecasting, a predictive model, real permissions, multiple teams, analytics, adding or deleting prospects, logout and a limit on login attempts.
 
 ## Cedar walkthrough
 
 These are the steps of the main browser test, `tests/e2e/walkthrough.spec.ts`.
 
-1. Open **Cedar** from the queue. It is on Qualify, third, with "Who signs, by when?".
-2. In **Record update**, set **Buyer** to Confirmed with "Buyer confirmed" and a source note. Set **Decision window** to Confirmed with 21 days, the words as stated and a source note. Save.
+1. Open **Cedar** from the list. It is on Qualify, third in the queue, with "Who signs, by when?".
+2. Press **Record** beside **Buyer** and beside **Decision window**. Set **Buyer** to Confirmed with "Buyer confirmed" and a source note. Set **Decision window** to Confirmed with 21 days, the words as stated and a source note. Save.
 3. The notice reads "Lane: Qualify → Qualify. Queue position: 3 → 3." Cedar is still on Qualify, now with "What confirms the fit?".
-4. Set **Fit** to Strong with a reason. Save. The notice reads "Lane: Qualify → Advance. Queue position: 3 → 2."
+4. Press **Revise** beside **Fit** and set it to Strong with a reason. Save. The notice reads "Lane: Qualify → Advance. Queue position: 3 → 2."
 5. Type a next action without an owner or a date and save. It is refused with a message at each missing field, and what you typed stays.
-6. Choose **Rep 1** as owner and a follow-up date on or after the sample day. Save.
+6. Choose **Noor (Rep 1)** as owner and a follow-up date on or after the sample day. Save.
 7. Reload. The facts with their source notes, the fit reason, the lane, the reasons and the next action are all still shown.
-8. Go back to the queue. Cedar is second, and its slot in **Today's plan** reads "Suggested · Ready".
+8. In the list, Cedar is second, and its slot reads "Ready: Noor (Rep 1)" with the date.
 
 ## Local setup
 
@@ -82,17 +82,21 @@ pnpm db:seed
 pnpm dev                    # http://localhost:5173
 ```
 
+`OPENAI_API_KEY` is optional. Without it, call notes are off and everything else works.
+
 In `.env`, set `DATABASE_URL` and `TEST_DATABASE_URL` to `postgres://triage@localhost:54329/triage`, and choose any `DEMO_USER` and `DEMO_PASSWORD`. The browser asks for them when the page loads.
 
 ## Engineering choices
 
-- **One TypeScript package:** React, Mantine and TanStack Query in `src/web`, Fastify in `src/server`, Drizzle on Postgres.
+- **One TypeScript package:** React, shadcn/ui (Radix and Tailwind), react-hook-form and TanStack Query in `src/web`, Fastify in `src/server`, Drizzle on Postgres.
 - **Rules are pure functions** in `src/domain`. ESLint stops that folder from importing React, Fastify or Drizzle.
 - **Only the server evaluates the rules.** It returns reason codes with parameters, and the browser turns them into text from one file, `src/web/locales/en.ts`.
 - **Lane, reasons and order are computed on every read** and never stored, so a label cannot contradict the facts under it. Only the confirmed plan and the history keep copies.
 - **One update is one transaction:** facts, fit, next action, version and a history row are saved together or not at all.
 - **Outdated copies are refused.** Each prospect has a version and the workspace a revision. A stale save gets a 409, the draft is kept, and the form sends only the fields that were edited, so a retry does not undo someone else's change.
 - **Validation lives on the server.** The form shows the server's refusal at each field instead of repeating the rules in the browser.
+- **Call notes** are optional. A LangGraph graph (`src/server/notes`) asks an OpenAI model, through the OpenAI SDK, for facts with exact quotes, fixed code rejects a quote that is not in the note, and a second call checks that the quote states the fact. It suggests and never saves: a person puts each fact in the form. The lane always comes from the rules.
+- **Preview and Compare** are computed by the server with the same rules as a save.
 - **Login** is HTTP basic authentication on every `/api` route. The page shell holds no prospect data.
 
 ## What was tested
@@ -101,9 +105,9 @@ Run on 2026-11-30, on macOS with Chromium.
 
 | Command                 | What it covers                                                                                                | Result            |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------- |
-| `pnpm verify`           | Lint, typecheck and unit tests: lanes, questions, order, the 30 and 31 day boundary, drafts, readiness, texts | 284 of 284 passed |
-| `pnpm test:integration` | The API against Postgres: login on every route, all-or-nothing updates, conflicts, plan, history, Reset       | 78 of 78 passed   |
-| `pnpm test:e2e`         | The Cedar walkthrough, queue and filters, prospect page, update form, plan, keyboard-only update, axe scan    | 33 of 33 passed   |
+| `pnpm verify`           | Lint, typecheck and unit tests: lanes, questions, order, the 30 and 31 day boundary, drafts, readiness, texts | 306 of 306 passed |
+| `pnpm test:integration` | The API against Postgres: login on every route, all-or-nothing updates, conflicts, plan, history, Reset       | 83 of 83 passed   |
+| `pnpm test:e2e`         | The Cedar walkthrough, queue and filters, prospect page, update form, plan, keyboard-only update, axe scan    | 43 of 43 passed   |
 | `pnpm smoke`            | The deployed app: refused login, queue, save and reload, Reset                                                | 3 of 3 passed     |
 
 The browser tests reset the database they run against before every test. `pnpm smoke` needs `PUBLIC_URL`, `DEMO_USER` and `DEMO_PASSWORD` in the environment, and it ends with a Reset. It was run against the public URL above on 2026-11-30.
@@ -112,6 +116,7 @@ CI (`.github/workflows/ci.yml`) runs the first three on every push.
 
 ### Not tested
 
+- Call notes with a real model. The tests use a stand-in, so they do not check the model's answers. Seven notes were tried by hand with the real model on 2026-11-30, through the graph: stated, negated, hedged, third-party, empty and prompt-injection notes. All gave the expected facts or none. That is a small sample.
 - Screen readers with real users. The axe scan covers two pages and finds no serious or critical issue, which is not the same thing.
 - Safari and Firefox.
 - Load, and two people saving at the same moment beyond the conflict tests.
@@ -125,7 +130,7 @@ For the owner to run on the public URL. Result, date and name are left blank unt
 | --- | -------------------------------------------------------------------------------- | ------ | ---- | ---------- |
 | 1   | The page asks for a login, and shows no prospect before it                       |        |      |            |
 | 2   | A wrong password is refused                                                      |        |      |            |
-| 3   | The queue shows Birch, Delta, Cedar, Fern, Elm, Alder in that order              |        |      |            |
+| 3   | The list shows Birch, Delta, Cedar, Fern, Elm, Alder in that order               |        |      |            |
 | 4   | Cedar's decision window reads "Not asked", with no date                          |        |      |            |
 | 5   | The Cedar walkthrough above, steps 1 to 8                                        |        |      |            |
 | 6   | A filter with no matches names the filters, and Clear filters restores the queue |        |      |            |
@@ -138,7 +143,9 @@ For the owner to run on the public URL. Result, date and name are left blank unt
 
 ## AI use
 
-**What the agents produced.** The design, the requirements, the plan, the code, the tests and the draft of this README were written by Claude through Claude Code, working story by story with the quantum-loop plugin. Each story was accepted only after its commands ran and passed. Rules and validation are fixed code: nothing in the app calls a model.
+**What the agents produced.** The design, the requirements, the plan, the code, the tests and the draft of this README were written by Claude through Claude Code, working story by story with the quantum-loop plugin. Each story was accepted only after its commands ran and passed. Rules and validation are fixed code. The one feature that calls a model is the optional call note, described above.
+
+**Another submission.** After the first version was finished, the owner found another public submission for the same exercise. The agent read its public page, and some features were added after seeing it: call notes, Compare, the preview, Defer, the buyer, window and slot filters, the No access status and the check on vague actions. None of its code was copied. A score was left out on purpose.
 
 **What the agent reviews found.** Reviews of the design, requirements and plan found contradictions before any code was written, for example a conflict retry that would have undone another person's change. The first deployment failed because server imports lacked `.js` extensions. A final read of the code found a Reset that could deadlock with a save, a reason that explained nothing for the first prospect in a group, and plan slots that did not show their next action. Each fix has a test that failed first, except the import fix, whose guard test was added with it.
 
@@ -148,6 +155,7 @@ For the owner to run on the public URL. Result, date and name are left blank unt
 
 ## Limitations
 
+- **Call notes** leave the app: pasting one sends it to OpenAI. Use fictional notes only. Calls are not limited beyond the login.
 - **Shared data.** Everyone with the login sees and changes the same prospects.
 - **Login guesses are not limited**, so the password must be long and random. There is no logout: close the browser.
 - **Reset starts a new sample day** from the browser's date and clears the plan and the history, for everyone.

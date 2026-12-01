@@ -54,7 +54,7 @@ describe('toUpdateInput', () => {
     });
   });
 
-  it('sends a known window and request as their parts, and an unknown status alone', () => {
+  it('sends a known window and request as their parts, and an unknown status with its note', () => {
     const draft = toDraft(alder);
     draft.values.facts.decision_window = {
       status: 'known',
@@ -70,7 +70,10 @@ describe('toUpdateInput', () => {
         value: { days: 0, asStated: 'today' },
         sourceNote: 'Call',
       },
-      special_request: { status: 'known_missing' },
+      special_request: {
+        status: 'known_missing',
+        sourceNote: alder.facts.special_request.sourceNote,
+      },
       budget: { status: 'known', value: '', sourceNote: '' },
     });
   });
@@ -78,7 +81,7 @@ describe('toUpdateInput', () => {
   it('does not send a fact that changed elsewhere and was not edited in the draft', () => {
     const draft = toDraft(cedar);
     draft.values.facts.decision_maker = buyer;
-    const budget = birch.facts.decision_maker; // confirmed elsewhere, after the draft was made
+    const budget = birch.facts.decision_maker as Prospect['facts']['budget']; // confirmed elsewhere, after the draft was made
     const latest: Prospect = { ...cedar, version: 2, facts: { ...cedar.facts, budget } };
     const input = toUpdateInput(draft, latest, 'rep');
     expect(input.version).toBe(2);

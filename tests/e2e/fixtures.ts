@@ -1,4 +1,4 @@
-import { test as base, expect } from '@playwright/test';
+import { test as base, expect, type Page } from '@playwright/test';
 import { format } from 'date-fns';
 
 /** Today's calendar date as the browser would send it. */
@@ -15,5 +15,21 @@ export const test = base.extend<{ freshWorkspace: void }>({
     { auto: true },
   ],
 });
+
+export const list = (page: Page) => page.getByRole('navigation', { name: 'Prospects' });
+/** The list's rows, in the order shown. */
+export const rows = (page: Page) => list(page).getByRole('link');
+export const row = (page: Page, name: string) =>
+  list(page).getByRole('link', { name: new RegExp(`^${name}`) });
+export const openHistory = (page: Page) => page.getByRole('tab', { name: 'History' }).click();
+
+/** Opens every fact and the fit for editing, as a person would one by one. */
+export const openEditors = async (page: Page) => {
+  const buttons = page
+    .getByRole('form', { name: 'Record update' })
+    .getByRole('button', { name: /^(Record|Revise): / });
+  await expect(buttons.first()).toBeVisible();
+  while ((await buttons.count()) > 0) await buttons.first().click();
+};
 
 export { expect };

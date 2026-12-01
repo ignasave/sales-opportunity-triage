@@ -9,5 +9,6 @@ export function readConfig(env: Record<string, string | undefined>) {
     databaseUrl: required('DATABASE_URL'),
     demoUser: required('DEMO_USER'),
     demoPassword: required('DEMO_PASSWORD'),
+    openAiApiKey: env.OPENAI_API_KEY || null,
   };
 }

@@ -4,6 +4,7 @@ import type { Evaluation } from '../contracts/types/evaluation.js';
 import type { Prospect } from '../contracts/types/prospect.js';
 import type { WorkspaceView } from '../contracts/types/workspace.js';
 import { applyUpdate } from '../domain/apply-update.js';
+import { compareProspects } from '../domain/compare.js';
 import { evaluateAll } from '../domain/evaluate.js';
 import { buildPlan } from '../domain/plan.js';
 import type { Db } from './db/client.js';
@@ -21,6 +22,27 @@ function snapshot(prospect: Prospect, evaluation: Evaluation | undefined) {
     lane: evaluation?.lane ?? null,
     question: evaluation?.question ?? null,
     position: evaluation?.position ?? null,
+  };
+}
+
+/** One update applied to a copy, with the rule output before and after. Saves nothing. */
+function evaluateUpdate(all: Prospect[], id: string, input: UpdateInput, sampleDay: string) {
+  const current = all.find((prospect) => prospect.id === id);
+  if (!current) throw new AppError(404, 'PROSPECT_NOT_FOUND', `No prospect "${id}".`);
+  if (current.version !== input.version) {
+    throw new AppError(409, 'VERSION_CONFLICT', 'This prospect changed.', {
+      currentVersion: current.version,
+    });
+  }
+  const result = applyUpdate(current, input, sampleDay);
+  if (!result.ok) throw new AppError(400, result.code, 'The update was refused.', result.details);
+  const next = { ...result.prospect, version: current.version + 1 };
+  const others = all.filter((prospect) => prospect.id !== id);
+  return {
+    current,
+    next,
+    before: snapshot(current, evaluateAll(all).evaluations[id]),
+    after: snapshot(next, evaluateAll([...others, next]).evaluations[id]),
   };
 }
 
@@ -80,21 +102,7 @@ export function createStore(db: Db, seed: Prospect[] = seedProspects) {
       const [row] = await tx.select().from(workspace).for('update');
       if (!row) throw new AppError(503, 'NOT_SEEDED', 'Run pnpm db:seed first.');
       const all = await tx.select().from(prospects);
-      const current = all.find((prospect) => prospect.id === id);
-      if (!current) throw new AppError(404, 'PROSPECT_NOT_FOUND', `No prospect "${id}".`);
-      if (current.version !== input.version) {
-        throw new AppError(409, 'VERSION_CONFLICT', 'This prospect changed.', {
-          currentVersion: current.version,
-        });
-      }
-      const result = applyUpdate(current, input, row.sampleDay);
-      if (!result.ok)
-        throw new AppError(400, result.code, 'The update was refused.', result.details);
-
-      const next = { ...result.prospect, version: current.version + 1 };
-      const before = snapshot(current, evaluateAll(all).evaluations[id]);
-      const others = all.filter((prospect) => prospect.id !== id);
-      const after = snapshot(next, evaluateAll([...others, next]).evaluations[id]);
+      const { current, next, before, after } = evaluateUpdate(all, id, input, row.sampleDay);
       const revision = row.revision + 1;
 
       await tx.update(prospects).set(next).where(eq(prospects.id, id));
@@ -109,6 +117,30 @@ export function createStore(db: Db, seed: Prospect[] = seedProspects) {
       });
       return { prospectId: id, version: next.version, revision, before, after };
     });
+  }
+
+  /** What saving this update would do to the lane and position. Writes nothing. */
+  async function previewUpdate(id: string, input: UpdateInput) {
+    const [row] = await db.select().from(workspace);
+    if (!row) throw new AppError(503, 'NOT_SEEDED', 'Run pnpm db:seed first.');
+    const all = await db.select().from(prospects);
+    const { before, after } = evaluateUpdate(all, id, input, row.sampleDay);
+    return { before, after };
+  }
+
+  async function compare(ids: string[]) {
+    const all = await db.select().from(prospects);
+    const chosen = all.filter((prospect) => ids.includes(prospect.id));
+    if (chosen.length !== ids.length) {
+      throw new AppError(404, 'PROSPECT_NOT_FOUND', 'A prospect to compare does not exist.');
+    }
+    return { steps: compareProspects(chosen) };
+  }
+
+  async function readProspect(id: string) {
+    const [prospect] = await db.select().from(prospects).where(eq(prospects.id, id));
+    if (!prospect) throw new AppError(404, 'PROSPECT_NOT_FOUND', `No prospect "${id}".`);
+    return prospect;
   }
 
   /**
@@ -142,7 +174,7 @@ export function createStore(db: Db, seed: Prospect[] = seedProspects) {
     });
   }
 
-  return { readWorkspace, reset, saveUpdate, confirmPlan };
+  return { readWorkspace, reset, saveUpdate, previewUpdate, compare, readProspect, confirmPlan };
 }
 
 export type Store = ReturnType<typeof createStore>;

@@ -40,4 +40,6 @@ export interface WorkspaceView {
   suggestion: string[];
   plan: Plan | null;
   history: HistoryEntry[];
+  /** Whether a model is connected for call notes. Absent in the answer to a Reset. */
+  aiAvailable?: boolean;
 }
