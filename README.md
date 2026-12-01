@@ -162,7 +162,7 @@ Run on the public URL by the agent, with a script in Chromium, on 2026-12-01. Ro
 - **Interface.** I turned down the first table, a lane board and the Mantine components, and settled on one split view with shadcn/ui, 20% smaller than first built.
 - **AI only suggests.** I first put AI last, if time was left. After seeing the other submission I asked for call notes, using the OpenAI SDK. No rule or check uses a model.
 
-**Owner checks.** I logged in to the live site and saw the six prospects, ran the app locally through several rounds and sent back what did not work, and brought in a review of the deployed app. That review found three defects, now fixed with tests: the list and the open form disagreed, drafts were lost when switching prospects, and a confirmed plan could get stuck. I did not run the Cedar walkthrough by hand: the agent ran it on the live site, as the checklist above says.
+**Owner checks.** I logged in to the live site and saw the six prospects, ran the app locally through several rounds and sent back what did not work, and brought in a review of the deployed app. That review found three defects, now fixed with tests: the list and the open form disagreed, drafts were lost when switching prospects, and a confirmed plan could get stuck. I ran Cedar myself in the recorded video, on a local copy of the app: a vague next action was refused, the corrected one was saved, and afterwards the facts with their quotes, the reason, the lane and the next action were all there. The agent ran the checklist above on the live site.
 
 ## Limitations
 
