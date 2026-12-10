@@ -8,3 +8,4 @@ playwright-report
 quantum.json
 docs
 tasks
+.verify
