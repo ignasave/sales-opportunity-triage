@@ -15,7 +15,12 @@
       "Bash(bash scripts/verify.sh:*)",
       "Bash(bash scripts/diff-guards.sh)"
     ],
-    "deny": ["Read(./.env)", "Read(./.env.*)", "Read(./.env.local)"]
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.local)",
+      "Read(./.env.*.local)",
+      "Read(./.env.production)"
+    ]
   },
   "hooks": {
     "PreToolUse": [
